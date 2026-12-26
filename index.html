@@ -30,6 +30,12 @@
       --action-active: #475569;
       --reset-bg: #7f1d1d;
       --reset-active: #991b1b;
+      --app-top: 0px;
+      --app-height: 100svh;
+      --pad-top: max(8px, env(safe-area-inset-top, 0px));
+      --pad-right: max(12px, env(safe-area-inset-right, 0px));
+      --pad-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      --pad-left: max(12px, env(safe-area-inset-left, 0px));
     }
 
     *, *::before, *::after {
@@ -45,6 +51,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--idle);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -54,18 +61,37 @@
       overscroll-behavior: none;
     }
 
+    .safe-area-probe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+    }
+
     .app {
-      min-height: 100vh;
-      min-height: 100dvh;
-      height: 100vh;
-      height: 100dvh;
+      position: fixed;
+      top: var(--app-top, 0px);
+      left: 0;
+      right: 0;
+      height: 100%;
+      height: 100svh;
+      height: var(--app-height, 100svh);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       padding:
-        max(8px, env(safe-area-inset-top))
-        max(12px, env(safe-area-inset-right))
-        max(20px, env(safe-area-inset-bottom))
-        max(12px, env(safe-area-inset-left));
+        var(--pad-top)
+        var(--pad-right)
+        var(--pad-bottom)
+        var(--pad-left);
     }
 
     .top-bar {
@@ -96,9 +122,8 @@
       top: calc(100% + 6px);
       left: 0;
       z-index: 30;
-      width: min(320px, calc(100vw - 24px));
-      max-height: calc(100vh - 70px);
-      max-height: calc(100dvh - 70px);
+      width: min(320px, calc(100% - 4px));
+      max-height: calc(var(--app-height, 100svh) - var(--pad-top) - var(--pad-bottom) - 56px);
       overflow-y: auto;
       background: var(--menu-bg);
       border: 1px solid var(--menu-border);
@@ -189,7 +214,8 @@
     }
 
     .timer {
-      font-size: clamp(7.2rem, 36vw, 18rem);
+      font-size: clamp(4.2rem, 36vw, 18rem);
+      font-size: clamp(4.2rem, min(36vw, calc(var(--app-height, 100svh) * 0.34)), 18rem);
       font-weight: 800;
       line-height: 0.95;
       color: var(--idle);
@@ -294,17 +320,23 @@
       }
     }
 
-    @media (max-height: 460px) and (orientation: landscape) {
-      .timer {
-        font-size: clamp(5rem, 34vh, 11rem);
-      }
+    @media (max-height: 500px) {
       .btn {
         padding: 11px 14px;
+      }
+      .btn-group {
+        gap: 8px;
+      }
+      .status {
+        font-size: 18px;
+        padding-top: 0;
       }
     }
   </style>
 </head>
 <body>
+  <div id="safeAreaProbe" class="safe-area-probe" aria-hidden="true"></div>
+
   <div class="app">
     <div class="top-bar">
       <button id="menuBtn" class="menu-btn" type="button" aria-label="Меню" aria-expanded="false">☰</button>
@@ -339,9 +371,12 @@
           <span>Свой media/beep.mp3 вместо писка</span>
         </label>
         <div class="menu-sep"></div>
+        <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
         <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
         <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
         <div id="versionInfo" class="menu-meta">Версия: проверка…</div>
+        <div id="audioInfo" class="menu-meta">Звук: проверка…</div>
+        <div id="screenInfo" class="menu-meta">Экран: проверка…</div>
       </div>
     </div>
 
@@ -363,7 +398,7 @@
         <button id="btnReset" class="btn btn-reset" type="button">Сброс</button>
       </div>
 
-      <div class="hints">
+      <div id="hints" class="hints" hidden>
         <div id="audioWarning" class="audio-warning" hidden></div>
         <div id="kbHint" class="kb-hint">Пробел — пауза/продолжить • Esc — сброс</div>
       </div>
@@ -402,6 +437,10 @@
         beep: 'beep.mp3',
       };
 
+      // Тихий WAV (10 мс, 8 кГц) только для старых iOS без navigator.audioSession
+      const SILENT_WAV_DATA_URI =
+        'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+
       const TEN_SECONDS_MARK = 10.0;
       const COUNTDOWN_SECONDS = 10;
       const PRE_COUNTDOWN_FALLBACK_SEC = 2.0;
@@ -439,8 +478,8 @@
       }
 
       class AudioEngine {
-        constructor(onWarningChange) {
-          this.onWarningChange = onWarningChange;
+        constructor(onStatusChange) {
+          this.onStatusChange = onStatusChange;
           this.ctx = null;
           this.unlocked = false;
           this.rawBuffers = new Map();
@@ -451,24 +490,80 @@
           this.errorKeys = new Set();
           this.activeSources = new Set();
           this.timeEndToken = 0;
+          this.isIOS =
+            /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          this.legacyUnmuteEl = null;
+        }
+
+        setPlaybackSession() {
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+              navigator.audioSession.type = 'playback';
+            }
+          } catch {
+            // старые Safari или другие браузеры
+          }
+        }
+
+        ensureLegacyUnmute() {
+          // Обход беззвучного режима для iOS < 16.4 (где ещё нет navigator.audioSession)
+          if (!this.isIOS || navigator.audioSession) return;
+          try {
+            if (!this.legacyUnmuteEl) {
+              const el = document.createElement('audio');
+              el.src = SILENT_WAV_DATA_URI;
+              el.loop = true;
+              el.playsInline = true;
+              el.setAttribute('playsinline', '');
+              el.preload = 'auto';
+              this.legacyUnmuteEl = el;
+            }
+            if (this.legacyUnmuteEl.paused) {
+              const p = this.legacyUnmuteEl.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+          } catch {
+            // игнорируем
+          }
+        }
+
+        pauseLegacyUnmute() {
+          if (!this.legacyUnmuteEl) return;
+          try {
+            this.legacyUnmuteEl.pause();
+          } catch {
+            // игнорируем
+          }
+        }
+
+        notifyChange() {
+          if (this.onStatusChange) this.onStatusChange();
         }
 
         ensureContext() {
+          this.setPlaybackSession();
           if (!this.ctx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return null;
             this.ctx = new Ctx();
+            if (typeof this.ctx.addEventListener === 'function') {
+              this.ctx.addEventListener('statechange', () => {
+                this.notifyChange();
+              });
+            }
           }
           return this.ctx;
         }
 
         unlock() {
+          this.setPlaybackSession();
           const ctx = this.ensureContext();
           if (!ctx) return;
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
           }
-          if (!this.unlocked) {
+          if (!this.unlocked || ctx.state !== 'running') {
             try {
               const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
               const src = ctx.createBufferSource();
@@ -480,9 +575,12 @@
               // повторим при следующем касании
             }
           }
+          this.ensureLegacyUnmute();
+          this.notifyChange();
         }
 
         async resume() {
+          this.setPlaybackSession();
           const ctx = this.ensureContext();
           if (!ctx) return;
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
@@ -492,9 +590,11 @@
               // игнорируем
             }
           }
+          this.notifyChange();
         }
 
         async suspend() {
+          this.pauseLegacyUnmute();
           if (!this.ctx) return;
           if (this.ctx.state === 'running') {
             try {
@@ -503,6 +603,7 @@
               // игнорируем
             }
           }
+          this.notifyChange();
         }
 
         preloadAllRaw() {
@@ -523,17 +624,17 @@
               const res = await fetch(MEDIA_FILES[key]);
               if (!res.ok) {
                 this.missingKeys.add(key);
-                this.onWarningChange();
+                this.notifyChange();
                 return null;
               }
               const data = await res.arrayBuffer();
               this.rawBuffers.set(key, data);
               this.missingKeys.delete(key);
-              this.onWarningChange();
+              this.notifyChange();
               return data;
             } catch {
               this.missingKeys.add(key);
-              this.onWarningChange();
+              this.notifyChange();
               return null;
             } finally {
               this.fetchPromises.delete(key);
@@ -565,11 +666,11 @@
               });
               this.decodedBuffers.set(key, decoded);
               this.errorKeys.delete(key);
-              this.onWarningChange();
+              this.notifyChange();
               return decoded;
             } catch {
               this.errorKeys.add(key);
-              this.onWarningChange();
+              this.notifyChange();
               return null;
             } finally {
               this.decodePromises.delete(key);
@@ -589,11 +690,13 @@
         }
 
         playBuffer(buffer, onEnded) {
+          this.setPlaybackSession();
           const ctx = this.ensureContext();
           if (!ctx || !buffer) return null;
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
           }
+          this.ensureLegacyUnmute();
           const src = ctx.createBufferSource();
           src.buffer = buffer;
           src.connect(ctx.destination);
@@ -609,11 +712,13 @@
         }
 
         playSynthBeep() {
+          this.setPlaybackSession();
           const ctx = this.ensureContext();
           if (!ctx) return;
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
           }
+          this.ensureLegacyUnmute();
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -639,12 +744,19 @@
           osc.stop(now + BEEP_DURATION_SEC + 0.01);
         }
 
-        async playKey(key, isStillValid) {
-          const decoded = this.decodedBuffers.get(key) || (await this.decodeKey(key));
-          if (!decoded) return false;
-          if (isStillValid && !isStillValid()) return false;
-          this.playBuffer(decoded);
-          return true;
+        playKey(key, isStillValid) {
+          const ready = this.decodedBuffers.get(key);
+          if (ready) {
+            if (isStillValid && !isStillValid()) return false;
+            this.playBuffer(ready);
+            return true;
+          }
+          this.decodeKey(key).then((decoded) => {
+            if (!decoded) return;
+            if (isStillValid && !isStillValid()) return;
+            this.playBuffer(decoded);
+          });
+          return false;
         }
 
         playBeep(useCustom, isStillValid) {
@@ -682,7 +794,7 @@
           return { started: false, pending: true, duration: null, token };
         }
 
-        stopAll() {
+        stopAll(keepLegacy = false) {
           this.timeEndToken += 1;
           this.activeSources.forEach((src) => {
             src.onended = null;
@@ -690,7 +802,27 @@
             try { src.disconnect(); } catch {}
           });
           this.activeSources.clear();
+          if (!keepLegacy) this.pauseLegacyUnmute();
           this.resume();
+        }
+
+        getStatusText() {
+          const ctxState = this.ctx ? this.ctx.state : 'idle';
+          const session = navigator.audioSession ? (navigator.audioSession.type || 'auto') : 'no-AS';
+          const total = Object.keys(MEDIA_FILES).length;
+          const parts = [
+            ctxState,
+            session,
+            `raw ${this.rawBuffers.size}/${total}`,
+            `dec ${this.decodedBuffers.size}/${total}`,
+          ];
+          if (this.missingKeys.size) {
+            parts.push(`miss:${[...this.missingKeys].join(',')}`);
+          }
+          if (this.errorKeys.size) {
+            parts.push(`err:${[...this.errorKeys].join(',')}`);
+          }
+          return `Звук: ${parts.join(' • ')}`;
         }
 
         getWarningText(settings) {
@@ -726,6 +858,7 @@
       }
 
       const els = {
+        safeAreaProbe: document.getElementById('safeAreaProbe'),
         menuBtn: document.getElementById('menuBtn'),
         menuPanel: document.getElementById('menuPanel'),
         optTimeAtStart: document.getElementById('optTimeAtStart'),
@@ -735,9 +868,12 @@
         optTimeEnd: document.getElementById('optTimeEnd'),
         optCountdown: document.getElementById('optCountdown'),
         optCustomBeep: document.getElementById('optCustomBeep'),
+        testSoundBtn: document.getElementById('testSoundBtn'),
         refreshCacheBtn: document.getElementById('refreshCacheBtn'),
         offlineStatus: document.getElementById('offlineStatus'),
         versionInfo: document.getElementById('versionInfo'),
+        audioInfo: document.getElementById('audioInfo'),
+        screenInfo: document.getElementById('screenInfo'),
         statusLabel: document.getElementById('statusLabel'),
         timerLabel: document.getElementById('timerLabel'),
         modeButtons: document.getElementById('modeButtons'),
@@ -747,6 +883,7 @@
         btnBlitz: document.getElementById('btnBlitz'),
         btnPause: document.getElementById('btnPause'),
         btnReset: document.getElementById('btnReset'),
+        hints: document.getElementById('hints'),
         audioWarning: document.getElementById('audioWarning'),
       };
 
@@ -768,7 +905,137 @@
       let tickId = null;
       let wakeLock = null;
 
+      // Определение реального размера экрана и отступов под системные панели
+      let viewportTimers = [];
+
+      function readSafeInsets() {
+        if (!els.safeAreaProbe) return { top: 0, right: 0, bottom: 0, left: 0 };
+        const cs = getComputedStyle(els.safeAreaProbe);
+        return {
+          top: parseFloat(cs.paddingTop) || 0,
+          right: parseFloat(cs.paddingRight) || 0,
+          bottom: parseFloat(cs.paddingBottom) || 0,
+          left: parseFloat(cs.paddingLeft) || 0,
+        };
+      }
+
+      function updateViewportMetrics() {
+        const vv = window.visualViewport;
+        const useVV = !!(vv && (!vv.scale || vv.scale < 1.05));
+
+        const hCandidates = [];
+        if (window.innerHeight > 100) hCandidates.push(window.innerHeight);
+        const clientH = document.documentElement.clientHeight;
+        if (clientH > 100) hCandidates.push(clientH);
+        if (useVV && vv.height > 100) hCandidates.push(vv.height);
+
+        const wCandidates = [];
+        if (window.innerWidth > 100) wCandidates.push(window.innerWidth);
+        const clientW = document.documentElement.clientWidth;
+        if (clientW > 100) wCandidates.push(clientW);
+        if (useVV && vv.width > 100) wCandidates.push(vv.width);
+
+        const h = Math.floor(hCandidates.length ? Math.min(...hCandidates) : window.innerHeight);
+        const w = Math.floor(wCandidates.length ? Math.min(...wCandidates) : window.innerWidth);
+        const offsetTop = useVV && vv.offsetTop > 0 ? Math.round(vv.offsetTop) : 0;
+
+        const safe = readSafeInsets();
+        const isPortrait = h >= w;
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const isStandalone =
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+          window.navigator.standalone === true;
+
+        const screenH = window.screen ? window.screen.height : 0;
+        const screenW = window.screen ? window.screen.width : 0;
+        const screenDiffH = screenH >= h - 4 && screenH <= h * 1.6 ? Math.round(screenH - h) : null;
+        const screenDiffW = screenW >= w - 4 && screenW <= w * 1.6 ? Math.round(screenW - w) : null;
+
+        const baseBottom = h < 500 ? 12 : 20;
+        const padTop = Math.max(8, Math.round(safe.top));
+        let padRight = Math.max(12, Math.round(safe.right));
+        let padBottom = Math.max(baseBottom, Math.round(safe.bottom + 10));
+        let padLeft = Math.max(12, Math.round(safe.left));
+
+        // На Android в режиме PWA 3-кнопочная панель (~48px) часто перекрывает низ при safe-area = 0px
+        if (
+          isAndroid &&
+          isStandalone &&
+          isPortrait &&
+          screenDiffH !== null &&
+          screenDiffH < 68 &&
+          padBottom < 64
+        ) {
+          padBottom = 64;
+        }
+
+        // В горизонтальной ориентации на Android 3-кнопочная панель может быть сбоку
+        if (
+          isAndroid &&
+          isStandalone &&
+          !isPortrait &&
+          screenDiffW !== null &&
+          screenDiffW < 64 &&
+          safe.left < 24 &&
+          safe.right < 24
+        ) {
+          padLeft = Math.max(padLeft, 52);
+          padRight = Math.max(padRight, 52);
+        }
+
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--app-top', `${offsetTop}px`);
+        rootStyle.setProperty('--app-height', `${h}px`);
+        rootStyle.setProperty('--pad-top', `${padTop}px`);
+        rootStyle.setProperty('--pad-right', `${padRight}px`);
+        rootStyle.setProperty('--pad-bottom', `${padBottom}px`);
+        rootStyle.setProperty('--pad-left', `${padLeft}px`);
+
+        if (els.screenInfo) {
+          const sH = screenH ? Math.round(screenH) : '?';
+          const modeTag = isStandalone ? 'PWA' : 'tab';
+          els.screenInfo.textContent =
+            `Экран: ${w}×${h} (s${sH}) • ${modeTag} • safe ${Math.round(safe.top)}/${Math.round(safe.bottom)} • низ ${padBottom}`;
+        }
+      }
+
+      function scheduleViewportUpdate() {
+        updateViewportMetrics();
+        viewportTimers.forEach((id) => clearTimeout(id));
+        viewportTimers = [
+          setTimeout(updateViewportMetrics, 150),
+          setTimeout(updateViewportMetrics, 500),
+        ];
+      }
+
+      window.addEventListener('resize', scheduleViewportUpdate);
+      window.addEventListener('orientationchange', scheduleViewportUpdate);
+      window.addEventListener('pageshow', scheduleViewportUpdate);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleViewportUpdate);
+        window.visualViewport.addEventListener('scroll', scheduleViewportUpdate);
+      }
+      scheduleViewportUpdate();
+
+      const hasFinePointer = window.matchMedia
+        ? window.matchMedia('(hover: hover) and (pointer: fine)')
+        : null;
+
+      function updateHintsVisibility() {
+        const warningVisible = !els.audioWarning.hidden;
+        const kbVisible = !!(hasFinePointer && hasFinePointer.matches);
+        els.hints.hidden = !(warningVisible || kbVisible);
+      }
+
+      if (hasFinePointer && hasFinePointer.addEventListener) {
+        hasFinePointer.addEventListener('change', updateHintsVisibility);
+      }
+
+      let audio = null;
+
       function updateWarning() {
+        if (!audio) return;
         const text = audio.getWarningText(settings);
         if (text) {
           els.audioWarning.textContent = text;
@@ -777,9 +1044,18 @@
           els.audioWarning.textContent = '';
           els.audioWarning.hidden = true;
         }
+        updateHintsVisibility();
       }
 
-      const audio = new AudioEngine(updateWarning);
+      function updateAudioInfo() {
+        if (!audio || !els.audioInfo) return;
+        els.audioInfo.textContent = audio.getStatusText();
+      }
+
+      audio = new AudioEngine(() => {
+        updateWarning();
+        updateAudioInfo();
+      });
       audio.preloadAllRaw();
 
       // Синхронизация чекбоксов с настройками
@@ -792,6 +1068,7 @@
         els.optCountdown.checked = !!settings.playCountdown;
         els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
         updateWarning();
+        updateAudioInfo();
       }
 
       [
@@ -949,7 +1226,7 @@
         audio.decodeAllInBackground();
         runToken += 1;
         stopTick();
-        audio.stopAll();
+        audio.stopAll(true);
         requestWakeLock();
 
         modeName = name;
@@ -1158,7 +1435,7 @@
         if (state === STATE_IDLE) return;
         runToken += 1;
         stopTick();
-        audio.stopAll();
+        audio.stopAll(false);
         releaseWakeLock();
         state = STATE_IDLE;
         preCountdownDuration = null;
@@ -1171,7 +1448,11 @@
       function setMenuOpen(open) {
         els.menuPanel.hidden = !open;
         els.menuBtn.setAttribute('aria-expanded', String(open));
-        if (open) updateVersionInfo();
+        if (open) {
+          updateViewportMetrics();
+          updateVersionInfo();
+          updateAudioInfo();
+        }
       }
 
       els.menuBtn.addEventListener('click', (e) => {
@@ -1185,6 +1466,13 @@
 
       document.addEventListener('click', () => {
         if (!els.menuPanel.hidden) setMenuOpen(false);
+      });
+
+      els.testSoundBtn.addEventListener('click', () => {
+        audio.unlock();
+        audio.decodeAllInBackground();
+        audio.playSynthBeep();
+        updateAudioInfo();
       });
 
       // Кнопки режимов и управления
@@ -1231,6 +1519,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          scheduleViewportUpdate();
           if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN) {
             requestWakeLock();
             tick();

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'chgk-timer-v1.3';
+const CACHE_NAME = 'chgk-timer-v1.5';
 
 const APP_SHELL = [
   './',
