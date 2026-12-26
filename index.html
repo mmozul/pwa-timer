@@ -704,20 +704,27 @@
         </details>
 
         <div class="menu-sep"></div>
-        <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
-        <button id="testEndBeepBtn" class="menu-action" type="button" data-only="sync" hidden>Тест длинного писка</button>
-        <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
+        <details class="menu-details">
+          <summary class="menu-summary">
+            <span>Система</span>
+            <span class="menu-summary-right">
+              <span class="menu-summary-arrow" aria-hidden="true">▾</span>
+            </span>
+          </summary>
+          <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
+          <button id="testEndBeepBtn" class="menu-action" type="button" data-only="sync" hidden>Тест длинного писка</button>
+          <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
+          <label class="menu-check">
+            <input type="checkbox" data-setting="showDebug" />
+            <span>Показывать отладочную информацию</span>
+          </label>
+          <div id="debugSection" hidden>
+            <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
+            <div id="audioInfo" class="menu-meta">Звук: проверка…</div>
+            <div id="screenInfo" class="menu-meta">Экран: проверка…</div>
+          </div>
+        </details>
         <div id="versionInfo" class="menu-meta">Версия: проверка…</div>
-        <div class="menu-sep"></div>
-        <label class="menu-check">
-          <input type="checkbox" data-setting="showDebug" />
-          <span>Показывать отладочную информацию</span>
-        </label>
-        <div id="debugSection" hidden>
-          <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
-          <div id="audioInfo" class="menu-meta">Звук: проверка…</div>
-          <div id="screenInfo" class="menu-meta">Экран: проверка…</div>
-        </div>
       </div>
     </div>
 
