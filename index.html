@@ -191,9 +191,10 @@
       top: calc(100% + 6px);
       left: 0;
       z-index: 30;
-      width: min(320px, calc(100% - 4px));
+      width: min(340px, calc(100% - 4px));
       max-height: calc(var(--app-height, 100svh) - var(--pad-top) - var(--pad-bottom) - 56px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--menu-bg);
       border: 1px solid var(--menu-border);
       border-radius: 14px;
@@ -264,7 +265,8 @@
     }
 
     .menu-check.is-disabled,
-    .menu-action.is-disabled {
+    .menu-action.is-disabled,
+    .slot-btn.is-disabled {
       opacity: 0.45;
     }
 
@@ -306,6 +308,201 @@
       color: var(--subtle);
       margin-top: 4px;
       line-height: 1.3;
+    }
+
+    .menu-override-note {
+      font-size: 12px;
+      color: #93c5fd;
+      padding: 0 8px 6px 38px;
+      line-height: 1.3;
+    }
+
+    .menu-details {
+      border-radius: 8px;
+    }
+
+    .menu-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--idle);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .menu-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .menu-summary:active {
+      background: var(--menu-border);
+    }
+
+    .menu-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtle);
+    }
+
+    .menu-summary-count {
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 999px;
+      padding: 2px 7px;
+      line-height: 1.2;
+    }
+
+    .menu-summary-arrow {
+      display: inline-block;
+      font-size: 11px;
+      transition: transform 0.15s ease;
+    }
+
+    .menu-details[open] .menu-summary-arrow {
+      transform: rotate(180deg);
+    }
+
+    .sound-slots-wrap {
+      padding: 4px 2px 4px;
+    }
+
+    .sound-slots-hint {
+      font-size: 12px;
+      color: var(--subtle);
+      padding: 0 6px 8px;
+      line-height: 1.35;
+    }
+
+    .sound-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sound-slot {
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid var(--menu-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .sound-slot.is-custom {
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .sound-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sound-slot-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--idle);
+      line-height: 1.2;
+    }
+
+    .sound-slot-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      background: rgba(51, 65, 85, 0.65);
+      border-radius: 999px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+    }
+
+    .sound-slot-meta {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 3px;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .sound-slot-meta.is-custom {
+      color: #93c5fd;
+    }
+
+    .sound-slot-err {
+      font-size: 11.5px;
+      color: #fbbf24;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .sound-slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .slot-btn {
+      appearance: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 32px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--idle);
+      background: #0f172a;
+      border: 1px solid var(--menu-border);
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .slot-btn:active:not(:disabled) {
+      background: var(--menu-border);
+    }
+
+    .slot-btn-play {
+      min-width: 36px;
+      padding: 6px 8px;
+    }
+
+    .slot-btn-danger {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .slot-btn-danger:active:not(:disabled) {
+      background: rgba(127, 29, 29, 0.45);
+    }
+
+    .slot-reset-all {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
 
     .menu-sep {
@@ -575,13 +772,16 @@
           <input type="checkbox" id="optCountdownSound" />
           <span>Звук отсчёта (countdown.mp3)</span>
         </label>
-        <label class="menu-check">
+        <label class="menu-check" id="optCustomBeepWrap">
           <input type="checkbox" id="optCustomBeep" />
           <span id="optCustomBeepLabel">Свой media/beep.mp3 вместо писка</span>
         </label>
+        <div id="optCustomBeepOverrideNote" class="menu-override-note" hidden>
+          Перекрыто файлом с устройства
+        </div>
 
         <div id="optCustomEndBeepWrap" hidden>
-          <label class="menu-check">
+          <label class="menu-check" id="optCustomEndBeepCheckWrap">
             <input type="checkbox" id="optCustomEndBeep" />
             <span>Свой MP3 вместо длинного писка</span>
           </label>
@@ -597,7 +797,30 @@
             />
             <div class="menu-input-hint">Путь к файлу, например ./media/beep_end.mp3</div>
           </div>
+          <div id="optCustomEndBeepOverrideNote" class="menu-override-note" hidden>
+            Перекрыто файлом с устройства
+          </div>
         </div>
+
+        <div class="menu-sep"></div>
+        <details id="customFilesDetails" class="menu-details">
+          <summary class="menu-summary">
+            <span>Свои звуковые файлы</span>
+            <span class="menu-summary-right">
+              <span id="customFilesCount" class="menu-summary-count" hidden>0/6</span>
+              <span class="menu-summary-arrow" aria-hidden="true">▾</span>
+            </span>
+          </summary>
+          <div class="sound-slots-wrap">
+            <div class="sound-slots-hint">
+              Выбранные файлы сохраняются локально на устройстве (офлайн, не теряются при обновлении кэша) и перекрывают звуки по умолчанию.
+            </div>
+            <div id="customSoundSlots" class="sound-slots"></div>
+            <button id="resetAllCustomBtn" class="slot-btn slot-btn-danger slot-reset-all" type="button" hidden>
+              Сбросить все свои файлы
+            </button>
+          </div>
+        </details>
 
         <div class="menu-sep"></div>
         <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
@@ -651,6 +874,12 @@
       const MODE_SYNC = 'sync';
       const DEFAULT_END_BEEP_PATH = './media/beep_end.mp3';
 
+      const IDB_NAME = 'chgk_timer_media_v1';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'sounds';
+      const MAX_CUSTOM_AUDIO_BYTES = 20 * 1024 * 1024;
+      const AUDIO_FILE_ACCEPT = 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac';
+
       const DEFAULT_SETTINGS = {
         appMode: MODE_TOURNAMENT,
         playTimeAtStart: true,
@@ -686,6 +915,48 @@
         beep: 'beep.mp3',
       };
 
+      const SOUND_SLOTS = [
+        {
+          key: 'time',
+          title: 'Старт минуты',
+          tag: 'Турнир',
+          defaultLabel: () => 'media/time.mp3',
+        },
+        {
+          key: 'tenSeconds',
+          title: '10 секунд',
+          tag: 'Турнир',
+          defaultLabel: () => 'media/10_seconds.mp3',
+        },
+        {
+          key: 'timeEnd',
+          title: 'Конец минуты',
+          tag: 'Турнир',
+          defaultLabel: () => 'media/time_end.mp3',
+        },
+        {
+          key: 'countdown',
+          title: 'Обратный отсчёт',
+          tag: 'Турнир',
+          defaultLabel: () => 'media/countdown.mp3',
+        },
+        {
+          key: 'beep',
+          title: 'Короткий писк',
+          tag: 'Оба',
+          defaultLabel: (s) => (s.useCustomBeepMp3 ? 'media/beep.mp3' : 'встроенный 0,25 с'),
+        },
+        {
+          key: 'beepEnd',
+          title: 'Длинный писк',
+          tag: 'Синхрон',
+          defaultLabel: (s) =>
+            s.useCustomEndBeepMp3
+              ? normalizeAudioPath(s.customEndBeepPath)
+              : 'встроенный 1 с',
+        },
+      ];
+
       // Тихий WAV (10 мс, 8 кГц) только для старых iOS без navigator.audioSession
       const SILENT_WAV_DATA_URI =
         'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
@@ -693,7 +964,7 @@
       const TEN_SECONDS_MARK = 10.0;
       const COUNTDOWN_SECONDS = 10;
       const PRE_COUNTDOWN_FALLBACK_SEC = 2.0;
-      const PRE_COUNTDOWN_MAX_SEC = 10.0;
+      const PRE_COUNTDOWN_MAX_SEC = 15.0;
       const TICK_MS = 40;
 
       const BEEP_FREQ_HZ = 880.0;
@@ -722,6 +993,13 @@
         return trimmed || DEFAULT_END_BEEP_PATH;
       }
 
+      function formatFileSize(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '';
+        if (bytes < 1024) return `${bytes} Б`;
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+      }
+
       function loadSettings() {
         try {
           const raw = localStorage.getItem(SETTINGS_KEY);
@@ -745,6 +1023,86 @@
         }
       }
 
+      function openCustomDb() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+            req.onblocked = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbReadAll(db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const store = tx.objectStore(IDB_STORE);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch {
+            resolve([]);
+          }
+        });
+      }
+
+      function idbPut(db, record) {
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            const req = store.put(record);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || req.error || new Error('idb_write_error'));
+            tx.onabort = () => reject(tx.error || req.error || new Error('idb_write_abort'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbDelete(db, key) {
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('idb_delete_error'));
+            tx.onabort = () => reject(tx.error || new Error('idb_delete_abort'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbClear(db) {
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('idb_clear_error'));
+            tx.onabort = () => reject(tx.error || new Error('idb_clear_abort'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
       class AudioEngine {
         constructor(onStatusChange) {
           this.onStatusChange = onStatusChange;
@@ -758,12 +1116,211 @@
           this.missingKeys = new Set();
           this.errorKeys = new Set();
           this.activeSources = new Set();
+          this.keyVersions = new Map();
+          this.customMeta = new Map();
+          this.db = null;
+          this.idbAvailable = 'indexedDB' in window;
+          this.idbLoaded = false;
           this.timeEndToken = 0;
-          this.endBeepVersion = 0;
+          this.previewSource = null;
+          this.previewToken = 0;
           this.isIOS =
             /iP(hone|ad|od)/i.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
           this.legacyUnmuteEl = null;
+
+          this.idbReadyPromise = this.initCustomStore();
+        }
+
+        getKeyVersion(key) {
+          return this.keyVersions.get(key) || 0;
+        }
+
+        bumpKeyVersion(key) {
+          const next = this.getKeyVersion(key) + 1;
+          this.keyVersions.set(key, next);
+          return next;
+        }
+
+        hasCustom(key) {
+          return this.customMeta.has(key);
+        }
+
+        getCustomMeta(key) {
+          return this.customMeta.get(key) || null;
+        }
+
+        getCustomCount() {
+          return this.customMeta.size;
+        }
+
+        async initCustomStore() {
+          try {
+            const db = await openCustomDb();
+            this.db = db;
+            if (!db) {
+              this.idbAvailable = false;
+              this.idbLoaded = true;
+              this.notifyChange();
+              return;
+            }
+            const rows = await idbReadAll(db);
+            rows.forEach((row) => {
+              if (!row || typeof row.key !== 'string' || !Object.prototype.hasOwnProperty.call(MEDIA_FILES, row.key)) {
+                return;
+              }
+              if (!(row.data instanceof ArrayBuffer) || row.data.byteLength === 0) {
+                return;
+              }
+              this.bumpKeyVersion(row.key);
+              this.customMeta.set(row.key, {
+                name: typeof row.name === 'string' && row.name ? row.name : 'audio',
+                size: Number.isFinite(row.size) ? row.size : row.data.byteLength,
+                type: typeof row.type === 'string' ? row.type : '',
+              });
+              this.rawBuffers.set(row.key, row.data);
+              this.decodedBuffers.delete(row.key);
+              this.missingKeys.delete(row.key);
+              this.errorKeys.delete(row.key);
+            });
+          } catch {
+            this.idbAvailable = false;
+          } finally {
+            this.idbLoaded = true;
+            this.notifyChange();
+          }
+        }
+
+        async saveCustomFile(key, file) {
+          if (!file) return { ok: false, error: 'Файл не выбран' };
+          if (file.size > MAX_CUSTOM_AUDIO_BYTES) {
+            return { ok: false, error: 'Файл больше 20 МБ — выберите более компактный' };
+          }
+          await this.idbReadyPromise;
+          if (!this.db) {
+            return { ok: false, error: 'Локальное хранилище недоступно (проверьте приватный режим)' };
+          }
+
+          let raw;
+          try {
+            raw = await file.arrayBuffer();
+          } catch {
+            return { ok: false, error: 'Не удалось прочитать файл' };
+          }
+          if (!raw || raw.byteLength === 0) {
+            return { ok: false, error: 'Файл пустой или не загружен с облака' };
+          }
+
+          // Проверяем декодирование сразу, чтобы не перезаписать рабочий звук нечитаемым файлом
+          let decoded = null;
+          const ctx = this.ensureContext();
+          if (ctx) {
+            try {
+              const copy = raw.slice(0);
+              decoded = await new Promise((resolve, reject) => {
+                const maybePromise = ctx.decodeAudioData(copy, resolve, reject);
+                if (maybePromise && typeof maybePromise.then === 'function') {
+                  maybePromise.then(resolve, reject);
+                }
+              });
+            } catch {
+              return {
+                ok: false,
+                error: 'Формат не поддерживается (попробуйте MP3, M4A или WAV)',
+              };
+            }
+          }
+
+          const record = {
+            key,
+            name: file.name || 'custom-audio',
+            type: file.type || '',
+            size: file.size || raw.byteLength,
+            data: raw.slice(0),
+            updatedAt: Date.now(),
+          };
+
+          try {
+            await idbPut(this.db, record);
+          } catch (err) {
+            const isQuota = err && err.name === 'QuotaExceededError';
+            return {
+              ok: false,
+              error: isQuota
+                ? 'Недостаточно памяти в браузере'
+                : 'Не удалось сохранить файл в память устройства',
+            };
+          }
+
+          this.bumpKeyVersion(key);
+          this.customMeta.set(key, {
+            name: record.name,
+            size: record.size,
+            type: record.type,
+          });
+          this.rawBuffers.set(key, raw);
+          this.fetchPromises.delete(key);
+          this.decodePromises.delete(key);
+          this.missingKeys.delete(key);
+          this.errorKeys.delete(key);
+          if (decoded) {
+            this.decodedBuffers.set(key, decoded);
+          } else {
+            this.decodedBuffers.delete(key);
+          }
+          this.notifyChange();
+          return { ok: true };
+        }
+
+        async clearCustomFile(key, settings) {
+          await this.idbReadyPromise;
+          if (this.db) {
+            try {
+              await idbDelete(this.db, key);
+            } catch {
+              return { ok: false, error: 'Не удалось удалить файл из памяти' };
+            }
+          }
+          this.bumpKeyVersion(key);
+          this.customMeta.delete(key);
+          this.rawBuffers.delete(key);
+          this.decodedBuffers.delete(key);
+          this.fetchPromises.delete(key);
+          this.decodePromises.delete(key);
+          this.missingKeys.delete(key);
+          this.errorKeys.delete(key);
+          if (settings && this.getActiveKeys(settings).includes(key)) {
+            this.fetchRaw(key);
+          }
+          this.notifyChange();
+          return { ok: true };
+        }
+
+        async clearAllCustomFiles(settings) {
+          await this.idbReadyPromise;
+          const prevKeys = [...this.customMeta.keys()];
+          if (this.db) {
+            try {
+              await idbClear(this.db);
+            } catch {
+              return { ok: false, error: 'Не удалось очистить сохранённые файлы' };
+            }
+          }
+          prevKeys.forEach((key) => {
+            this.bumpKeyVersion(key);
+            this.customMeta.delete(key);
+            this.rawBuffers.delete(key);
+            this.decodedBuffers.delete(key);
+            this.fetchPromises.delete(key);
+            this.decodePromises.delete(key);
+            this.missingKeys.delete(key);
+            this.errorKeys.delete(key);
+          });
+          if (settings) {
+            this.preloadForSettings(settings);
+          }
+          this.notifyChange();
+          return { ok: true };
         }
 
         setMuted(muted) {
@@ -779,16 +1336,19 @@
           const changed = MEDIA_FILES.beepEnd !== normalized;
           if (changed) {
             MEDIA_FILES.beepEnd = normalized;
-            this.endBeepVersion += 1;
-            this.rawBuffers.delete('beepEnd');
-            this.decodedBuffers.delete('beepEnd');
-            this.missingKeys.delete('beepEnd');
-            this.errorKeys.delete('beepEnd');
-            this.fetchPromises.delete('beepEnd');
-            this.decodePromises.delete('beepEnd');
-            this.notifyChange();
+            // Если загружен свой файл с устройства, не трогаем активный буфер
+            if (!this.hasCustom('beepEnd')) {
+              this.bumpKeyVersion('beepEnd');
+              this.rawBuffers.delete('beepEnd');
+              this.decodedBuffers.delete('beepEnd');
+              this.missingKeys.delete('beepEnd');
+              this.errorKeys.delete('beepEnd');
+              this.fetchPromises.delete('beepEnd');
+              this.decodePromises.delete('beepEnd');
+              this.notifyChange();
+            }
           }
-          if (shouldFetch && !this.rawBuffers.has('beepEnd')) {
+          if (shouldFetch && !this.hasCustom('beepEnd') && !this.rawBuffers.has('beepEnd')) {
             this.fetchRaw('beepEnd');
           }
         }
@@ -909,8 +1469,8 @@
         getActiveKeys(settings) {
           if (settings.appMode === MODE_SYNC) {
             const keys = [];
-            if (settings.useCustomBeepMp3) keys.push('beep');
-            if (settings.useCustomEndBeepMp3) keys.push('beepEnd');
+            if (settings.useCustomBeepMp3 || this.hasCustom('beep')) keys.push('beep');
+            if (settings.useCustomEndBeepMp3 || this.hasCustom('beepEnd')) keys.push('beepEnd');
             return keys;
           }
           return ['time', 'tenSeconds', 'timeEnd', 'countdown', 'beep'];
@@ -921,23 +1481,32 @@
             settings.customEndBeepPath,
             settings.appMode === MODE_SYNC && settings.useCustomEndBeepMp3
           );
-          this.getActiveKeys(settings).forEach((key) => {
-            this.fetchRaw(key);
+          this.idbReadyPromise.then(() => {
+            this.getActiveKeys(settings).forEach((key) => {
+              this.fetchRaw(key);
+            });
           });
         }
 
         fetchRaw(key) {
-          if (this.rawBuffers.has(key)) {
+          if (this.rawBuffers.has(key) && (this.idbLoaded || this.hasCustom(key))) {
             return Promise.resolve(this.rawBuffers.get(key));
           }
           if (this.fetchPromises.has(key)) {
             return this.fetchPromises.get(key);
           }
-          const url = MEDIA_FILES[key];
-          const ver = key === 'beepEnd' ? this.endBeepVersion : 0;
-          const isStale = () => key === 'beepEnd' && ver !== this.endBeepVersion;
+          const initialVer = this.getKeyVersion(key);
 
           const promise = (async () => {
+            await this.idbReadyPromise;
+            // После чтения IndexedDB ключ мог уже заполниться своим файлом или обновиться
+            if (this.rawBuffers.has(key)) {
+              return this.rawBuffers.get(key);
+            }
+            const ver = this.hasCustom(key) ? this.getKeyVersion(key) : Math.max(initialVer, this.getKeyVersion(key));
+            const isStale = () => ver !== this.getKeyVersion(key);
+            const url = MEDIA_FILES[key];
+
             try {
               const res = await fetch(url);
               if (isStale()) return null;
@@ -974,10 +1543,13 @@
           if (this.decodePromises.has(key)) {
             return this.decodePromises.get(key);
           }
-          const ver = key === 'beepEnd' ? this.endBeepVersion : 0;
-          const isStale = () => key === 'beepEnd' && ver !== this.endBeepVersion;
-
           const promise = (async () => {
+            await this.idbReadyPromise;
+            if (this.decodedBuffers.has(key)) {
+              return this.decodedBuffers.get(key);
+            }
+            const ver = this.getKeyVersion(key);
+            const isStale = () => ver !== this.getKeyVersion(key);
             const ctx = this.ensureContext();
             if (!ctx) return null;
             const raw = await this.fetchRaw(key);
@@ -1012,15 +1584,17 @@
 
         decodeAllInBackground(settings) {
           if (this.muted) return;
-          if (settings.appMode === MODE_SYNC) {
-            if (settings.useCustomBeepMp3) this.decodeKey('beep');
-            if (settings.useCustomEndBeepMp3) this.decodeKey('beepEnd');
-            return;
-          }
-          // Сначала time.mp3, чтобы первый старт прозвучал мгновенно
-          this.decodeKey('time').then(() => {
-            ['tenSeconds', 'timeEnd', 'countdown', 'beep'].forEach((k) => {
-              this.decodeKey(k);
+          this.idbReadyPromise.then(() => {
+            if (settings.appMode === MODE_SYNC) {
+              if (settings.useCustomBeepMp3 || this.hasCustom('beep')) this.decodeKey('beep');
+              if (settings.useCustomEndBeepMp3 || this.hasCustom('beepEnd')) this.decodeKey('beepEnd');
+              return;
+            }
+            // Сначала time.mp3, чтобы первый старт прозвучал мгновенно
+            this.decodeKey('time').then(() => {
+              ['tenSeconds', 'timeEnd', 'countdown', 'beep'].forEach((k) => {
+                this.decodeKey(k);
+              });
             });
           });
         }
@@ -1084,6 +1658,49 @@
           return osc;
         }
 
+        stopPreview() {
+          this.previewToken += 1;
+          if (!this.previewSource) return;
+          const src = this.previewSource;
+          this.previewSource = null;
+          this.activeSources.delete(src);
+          src.onended = null;
+          try { src.stop(0); } catch {}
+          try { src.disconnect(); } catch {}
+        }
+
+        async previewSlot(key, settings) {
+          if (this.muted) return { ok: false, error: 'Звук выключен' };
+          this.unlock();
+          this.stopPreview();
+          const token = this.previewToken;
+
+          const hasCustom = this.hasCustom(key);
+          if (key === 'beep' && !hasCustom && !settings.useCustomBeepMp3) {
+            this.previewSource = this.playSynthBeep(BEEP_DURATION_SEC);
+            return { ok: true };
+          }
+          if (key === 'beepEnd' && !hasCustom && !settings.useCustomEndBeepMp3) {
+            this.previewSource = this.playSynthBeep(LONG_BEEP_DURATION_SEC);
+            return { ok: true };
+          }
+
+          const buf = await this.decodeKey(key);
+          if (this.muted || token !== this.previewToken) return { ok: true };
+          if (!buf) {
+            return {
+              ok: false,
+              error: this.missingKeys.has(key)
+                ? 'Файл по умолчанию не найден'
+                : 'Ошибка декодирования файла',
+            };
+          }
+          this.previewSource = this.playBuffer(buf, () => {
+            if (token === this.previewToken) this.previewSource = null;
+          });
+          return { ok: true };
+        }
+
         playKey(key, isStillValid) {
           if (this.muted) return false;
           const ready = this.decodedBuffers.get(key);
@@ -1092,8 +1709,9 @@
             this.playBuffer(ready);
             return true;
           }
+          const ver = this.getKeyVersion(key);
           this.decodeKey(key).then((decoded) => {
-            if (this.muted || !decoded) return;
+            if (this.muted || !decoded || ver !== this.getKeyVersion(key)) return;
             if (isStillValid && !isStillValid()) return;
             this.playBuffer(decoded);
           });
@@ -1102,7 +1720,8 @@
 
         playBeep(useCustom, isStillValid) {
           if (this.muted) return;
-          if (!useCustom) {
+          const hasCustom = this.hasCustom('beep');
+          if (!useCustom && !hasCustom) {
             this.playSynthBeep(BEEP_DURATION_SEC);
             return;
           }
@@ -1111,8 +1730,9 @@
             this.playBuffer(ready);
             return;
           }
+          const ver = this.getKeyVersion('beep');
           this.decodeKey('beep').then((buf) => {
-            if (this.muted) return;
+            if (this.muted || ver !== this.getKeyVersion('beep')) return;
             if (isStillValid && !isStillValid()) return;
             if (buf) {
               this.playBuffer(buf);
@@ -1124,7 +1744,8 @@
 
         playLongBeep(useCustom, isStillValid) {
           if (this.muted) return;
-          if (!useCustom) {
+          const hasCustom = this.hasCustom('beepEnd');
+          if (!useCustom && !hasCustom) {
             this.playSynthBeep(LONG_BEEP_DURATION_SEC);
             return;
           }
@@ -1133,8 +1754,9 @@
             this.playBuffer(ready);
             return;
           }
+          const ver = this.getKeyVersion('beepEnd');
           this.decodeKey('beepEnd').then((buf) => {
-            if (this.muted) return;
+            if (this.muted || ver !== this.getKeyVersion('beepEnd')) return;
             if (isStillValid && !isStillValid()) return;
             if (buf) {
               this.playBuffer(buf);
@@ -1149,7 +1771,8 @@
           if (this.muted) {
             return { started: false, pending: false, duration: null, token };
           }
-          if (!useCustom) {
+          const hasCustom = this.hasCustom('beepEnd');
+          if (!useCustom && !hasCustom) {
             const src = this.playSynthBeep(LONG_BEEP_DURATION_SEC, () => {
               if (token === this.timeEndToken) onEnded(token);
             });
@@ -1211,6 +1834,8 @@
 
         stopAll(keepLegacy = false) {
           this.timeEndToken += 1;
+          this.previewToken += 1;
+          this.previewSource = null;
           this.activeSources.forEach((src) => {
             src.onended = null;
             try { src.stop(0); } catch {}
@@ -1239,6 +1864,11 @@
             `raw ${rawCount}/${activeKeys.length}`,
             `dec ${decCount}/${activeKeys.length}`
           );
+          if (!this.idbAvailable) {
+            parts.push('idb:off');
+          } else if (this.customMeta.size > 0) {
+            parts.push(`своих:${this.customMeta.size}`);
+          }
           if (miss.length) {
             parts.push(`miss:${miss.join(',')}`);
           }
@@ -1264,11 +1894,14 @@
               required.push('countdown');
             }
             const missing = required
-              .filter((k) => this.missingKeys.has(k))
+              .filter((k) => !this.hasCustom(k) && this.missingKeys.has(k))
               .map((k) => FILE_LABELS[k]);
             const failed = required
               .filter((k) => this.errorKeys.has(k))
-              .map((k) => FILE_LABELS[k]);
+              .map((k) => {
+                const meta = this.getCustomMeta(k);
+                return meta ? meta.name : FILE_LABELS[k];
+              });
 
             if (missing.length) {
               parts.push(`В media/ не найдены: ${missing.join(', ')}`);
@@ -1278,15 +1911,26 @@
             }
           }
 
-          if (settings.useCustomBeepMp3 && (this.missingKeys.has('beep') || this.errorKeys.has('beep'))) {
+          if (this.hasCustom('beep') && this.errorKeys.has('beep')) {
+            parts.push(`«${this.getCustomMeta('beep').name}» не декодируется — встроенный короткий писк`);
+          } else if (
+            !this.hasCustom('beep') &&
+            settings.useCustomBeepMp3 &&
+            (this.missingKeys.has('beep') || this.errorKeys.has('beep'))
+          ) {
             parts.push('media/beep.mp3 недоступен — встроенный короткий писк');
           }
-          if (
-            settings.appMode === MODE_SYNC &&
-            settings.useCustomEndBeepMp3 &&
-            (this.missingKeys.has('beepEnd') || this.errorKeys.has('beepEnd'))
-          ) {
-            parts.push(`${MEDIA_FILES.beepEnd} недоступен — встроенный длинный писк`);
+
+          if (settings.appMode === MODE_SYNC) {
+            if (this.hasCustom('beepEnd') && this.errorKeys.has('beepEnd')) {
+              parts.push(`«${this.getCustomMeta('beepEnd').name}» не декодируется — встроенный длинный писк`);
+            } else if (
+              !this.hasCustom('beepEnd') &&
+              settings.useCustomEndBeepMp3 &&
+              (this.missingKeys.has('beepEnd') || this.errorKeys.has('beepEnd'))
+            ) {
+              parts.push(`${MEDIA_FILES.beepEnd} недоступен — встроенный длинный писк`);
+            }
           }
           return parts.join(' • ');
         }
@@ -1315,12 +1959,19 @@
         optCountdown: document.getElementById('optCountdown'),
         optCountdownSound: document.getElementById('optCountdownSound'),
         optCountdownSoundWrap: document.getElementById('optCountdownSoundWrap'),
+        optCustomBeepWrap: document.getElementById('optCustomBeepWrap'),
         optCustomBeep: document.getElementById('optCustomBeep'),
         optCustomBeepLabel: document.getElementById('optCustomBeepLabel'),
+        optCustomBeepOverrideNote: document.getElementById('optCustomBeepOverrideNote'),
         optCustomEndBeepWrap: document.getElementById('optCustomEndBeepWrap'),
+        optCustomEndBeepCheckWrap: document.getElementById('optCustomEndBeepCheckWrap'),
         optCustomEndBeep: document.getElementById('optCustomEndBeep'),
         customEndBeepPathWrap: document.getElementById('customEndBeepPathWrap'),
         optCustomEndBeepPath: document.getElementById('optCustomEndBeepPath'),
+        optCustomEndBeepOverrideNote: document.getElementById('optCustomEndBeepOverrideNote'),
+        customFilesCount: document.getElementById('customFilesCount'),
+        customSoundSlots: document.getElementById('customSoundSlots'),
+        resetAllCustomBtn: document.getElementById('resetAllCustomBtn'),
         optShowDebug: document.getElementById('optShowDebug'),
         debugSection: document.getElementById('debugSection'),
         testSoundBtn: document.getElementById('testSoundBtn'),
@@ -1487,7 +2138,207 @@
         hasFinePointer.addEventListener('change', updateHintsVisibility);
       }
 
+      // Состояние строк выбора своих файлов
+      const slotRefs = new Map();
+      const slotErrors = new Map();
+      let resetAllConfirmTimer = null;
+      let resetAllArmed = false;
+
       let audio = null;
+
+      function setSlotError(key, msg) {
+        if (msg) {
+          slotErrors.set(key, msg);
+        } else {
+          slotErrors.delete(key);
+        }
+        syncCustomSoundSlotsUI();
+      }
+
+      function disarmResetAll() {
+        if (resetAllConfirmTimer !== null) {
+          clearTimeout(resetAllConfirmTimer);
+          resetAllConfirmTimer = null;
+        }
+        resetAllArmed = false;
+        els.resetAllCustomBtn.textContent = 'Сбросить все свои файлы';
+      }
+
+      function buildCustomSoundSlots() {
+        SOUND_SLOTS.forEach((slot) => {
+          const card = document.createElement('div');
+          card.className = 'sound-slot';
+
+          const head = document.createElement('div');
+          head.className = 'sound-slot-head';
+
+          const title = document.createElement('span');
+          title.className = 'sound-slot-title';
+          title.textContent = slot.title;
+
+          const tag = document.createElement('span');
+          tag.className = 'sound-slot-tag';
+          tag.textContent = slot.tag;
+
+          head.appendChild(title);
+          head.appendChild(tag);
+
+          const meta = document.createElement('div');
+          meta.className = 'sound-slot-meta';
+
+          const errEl = document.createElement('div');
+          errEl.className = 'sound-slot-err';
+          errEl.hidden = true;
+
+          const actions = document.createElement('div');
+          actions.className = 'sound-slot-actions';
+
+          const pickLabel = document.createElement('label');
+          pickLabel.className = 'slot-btn';
+
+          const pickText = document.createElement('span');
+          pickText.textContent = 'Выбрать';
+
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = AUDIO_FILE_ACCEPT;
+          fileInput.className = 'file-input-hidden';
+          fileInput.addEventListener('change', async () => {
+            const file = fileInput.files && fileInput.files[0];
+            fileInput.value = '';
+            if (!file) return;
+            setSlotError(slot.key, '');
+            pickText.textContent = 'Сохранение…';
+            pickLabel.classList.add('is-disabled');
+            fileInput.disabled = true;
+
+            const res = await audio.saveCustomFile(slot.key, file);
+            fileInput.disabled = false;
+            pickLabel.classList.remove('is-disabled');
+            if (!res.ok) {
+              setSlotError(slot.key, res.error || 'Не удалось сохранить файл');
+            }
+            syncModeUI();
+            syncCustomSoundSlotsUI();
+          });
+
+          pickLabel.appendChild(pickText);
+          pickLabel.appendChild(fileInput);
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'slot-btn slot-btn-play';
+          playBtn.setAttribute('aria-label', `Прослушать: ${slot.title}`);
+          playBtn.title = 'Прослушать';
+          playBtn.textContent = '▶';
+          playBtn.addEventListener('click', async () => {
+            if (settings.muted) return;
+            setSlotError(slot.key, '');
+            const res = await audio.previewSlot(slot.key, settings);
+            if (!res.ok) {
+              setSlotError(slot.key, res.error || 'Ошибка воспроизведения');
+            }
+          });
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'slot-btn slot-btn-danger';
+          resetBtn.textContent = 'Сброс';
+          resetBtn.hidden = true;
+          resetBtn.addEventListener('click', async () => {
+            setSlotError(slot.key, '');
+            const res = await audio.clearCustomFile(slot.key, settings);
+            if (!res.ok) {
+              setSlotError(slot.key, res.error || 'Не удалось сбросить файл');
+            }
+            disarmResetAll();
+            syncModeUI();
+            syncCustomSoundSlotsUI();
+          });
+
+          actions.appendChild(pickLabel);
+          actions.appendChild(playBtn);
+          actions.appendChild(resetBtn);
+
+          card.appendChild(head);
+          card.appendChild(meta);
+          card.appendChild(errEl);
+          card.appendChild(actions);
+          els.customSoundSlots.appendChild(card);
+
+          slotRefs.set(slot.key, {
+            slot,
+            card,
+            meta,
+            errEl,
+            pickText,
+            playBtn,
+            resetBtn,
+          });
+        });
+
+        els.resetAllCustomBtn.addEventListener('click', async () => {
+          if (!resetAllArmed) {
+            resetAllArmed = true;
+            els.resetAllCustomBtn.textContent = 'Точно сбросить все? Нажмите ещё раз';
+            resetAllConfirmTimer = setTimeout(disarmResetAll, 4000);
+            return;
+          }
+          disarmResetAll();
+          slotErrors.clear();
+          const res = await audio.clearAllCustomFiles(settings);
+          if (!res.ok) {
+            setSlotError('beep', res.error || 'Не удалось очистить файлы');
+          }
+          syncModeUI();
+          syncCustomSoundSlotsUI();
+        });
+      }
+
+      function syncCustomSoundSlotsUI() {
+        if (!audio) return;
+        const count = audio.getCustomCount();
+        if (count > 0) {
+          els.customFilesCount.textContent = `${count}/${SOUND_SLOTS.length}`;
+          els.customFilesCount.hidden = false;
+          els.resetAllCustomBtn.hidden = false;
+        } else {
+          els.customFilesCount.hidden = true;
+          els.resetAllCustomBtn.hidden = true;
+          disarmResetAll();
+        }
+
+        const muted = !!settings.muted;
+        slotRefs.forEach((ref, key) => {
+          const custom = audio.getCustomMeta(key);
+          const err = slotErrors.get(key) || '';
+          ref.card.classList.toggle('is-custom', !!custom);
+          ref.meta.classList.toggle('is-custom', !!custom);
+          if (custom) {
+            const sizeTxt = formatFileSize(custom.size);
+            ref.meta.textContent = sizeTxt
+              ? `Свой: ${custom.name} (${sizeTxt})`
+              : `Свой: ${custom.name}`;
+            ref.pickText.textContent = 'Заменить';
+            ref.resetBtn.hidden = false;
+          } else {
+            ref.meta.textContent = `По умолчанию: ${ref.slot.defaultLabel(settings)}`;
+            ref.pickText.textContent = 'Выбрать';
+            ref.resetBtn.hidden = true;
+          }
+
+          ref.playBtn.disabled = muted;
+          ref.playBtn.classList.toggle('is-disabled', muted);
+
+          if (err) {
+            ref.errEl.textContent = err;
+            ref.errEl.hidden = false;
+          } else {
+            ref.errEl.textContent = '';
+            ref.errEl.hidden = true;
+          }
+        });
+      }
 
       function updateWarning() {
         if (!audio) return;
@@ -1507,7 +2358,30 @@
         els.audioInfo.textContent = audio.getStatusText(settings);
       }
 
+      function syncOverrideNotes() {
+        if (!audio) return;
+        const isSync = settings.appMode === MODE_SYNC;
+        const hasCustomBeep = audio.hasCustom('beep');
+        els.optCustomBeep.disabled = hasCustomBeep;
+        els.optCustomBeepWrap.classList.toggle('is-disabled', hasCustomBeep);
+        els.optCustomBeepOverrideNote.hidden = !hasCustomBeep;
+
+        const hasCustomEndBeep = audio.hasCustom('beepEnd');
+        els.optCustomEndBeep.disabled = hasCustomEndBeep;
+        els.optCustomEndBeepCheckWrap.classList.toggle('is-disabled', hasCustomEndBeep);
+        els.customEndBeepPathWrap.hidden = !(
+          isSync &&
+          settings.useCustomEndBeepMp3 &&
+          !hasCustomEndBeep
+        );
+        els.optCustomEndBeepOverrideNote.hidden = !(isSync && hasCustomEndBeep);
+      }
+
+      buildCustomSoundSlots();
+
       audio = new AudioEngine(() => {
+        syncOverrideNotes();
+        syncCustomSoundSlotsUI();
         updateWarning();
         updateAudioInfo();
       });
@@ -1538,6 +2412,7 @@
         els.testEndBeepBtn.disabled = muted;
         els.testEndBeepBtn.classList.toggle('is-disabled', muted);
 
+        syncCustomSoundSlotsUI();
         updateWarning();
         updateAudioInfo();
       }
@@ -1566,7 +2441,7 @@
           ? 'Свой media/beep.mp3 вместо короткого писка'
           : 'Свой media/beep.mp3 вместо писка';
 
-        els.customEndBeepPathWrap.hidden = !(isSync && settings.useCustomEndBeepMp3);
+        syncOverrideNotes();
         syncCountdownSoundUI();
         syncMuteUI();
       }
@@ -1589,6 +2464,7 @@
           normalized,
           settings.appMode === MODE_SYNC && settings.useCustomEndBeepMp3
         );
+        syncCustomSoundSlotsUI();
         updateWarning();
         updateAudioInfo();
       }
@@ -2137,7 +3013,9 @@
       function setMenuOpen(open) {
         els.menuPanel.hidden = !open;
         els.menuBtn.setAttribute('aria-expanded', String(open));
-        if (open) {
+        if (!open) {
+          disarmResetAll();
+        } else {
           if (settings.showDebug) {
             updateViewportMetrics();
             updateAudioInfo();
@@ -2182,7 +3060,7 @@
 
       els.testEndBeepBtn.addEventListener('click', () => {
         if (settings.muted) return;
-        if (settings.useCustomEndBeepMp3) {
+        if (settings.useCustomEndBeepMp3 && !audio.hasCustom('beepEnd')) {
           applyCustomEndBeepPath(els.optCustomEndBeepPath.value);
         }
         audio.unlock();
