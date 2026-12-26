@@ -18,10 +18,9 @@
       --idle: #e2e8f0;
       --run: #4ade80;
       --wait: #fbbf24;
-      --paused: #94a3b8;
       --countdown: #f87171;
-      --done: #94a3b8;
       --subtle: #94a3b8;
+      --accent: #93c5fd;
       --menu-bg: #1e293b;
       --menu-border: #334155;
       --mode-bg: #2563eb;
@@ -30,6 +29,7 @@
       --action-active: #475569;
       --reset-bg: #7f1d1d;
       --reset-active: #991b1b;
+      /* Переопределяются из JS по фактическому размеру экрана */
       --app-top: 0px;
       --app-height: 100svh;
       --pad-top: max(8px, env(safe-area-inset-top, 0px));
@@ -38,13 +38,8 @@
       --pad-left: max(12px, env(safe-area-inset-left, 0px));
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     html, body {
       margin: 0;
@@ -59,6 +54,11 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
+    }
+
+    button, summary {
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
     .safe-area-probe {
@@ -78,21 +78,17 @@
 
     .app {
       position: fixed;
-      top: var(--app-top, 0px);
+      top: var(--app-top);
       left: 0;
       right: 0;
-      height: 100%;
-      height: 100svh;
-      height: var(--app-height, 100svh);
+      height: var(--app-height);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding:
-        var(--pad-top)
-        var(--pad-right)
-        var(--pad-bottom)
-        var(--pad-left);
+      padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
     }
+
+    /* ---------- Верхняя панель ---------- */
 
     .top-bar {
       position: relative;
@@ -103,25 +99,43 @@
       flex-shrink: 0;
     }
 
-    .menu-btn {
-      background: transparent;
-      color: var(--idle);
-      border: 0;
-      font-size: 28px;
-      line-height: 1;
-      width: 48px;
-      height: 44px;
+    .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 48px;
+      height: 44px;
       padding: 0;
+      background: transparent;
+      color: var(--idle);
+      border: 0;
       border-radius: 10px;
-      cursor: pointer;
-      touch-action: manipulation;
     }
 
-    .menu-btn:active {
-      background: var(--menu-bg);
+    .icon-btn:active { background: var(--menu-bg); }
+
+    .menu-btn {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .mute-btn {
+      border: 1px solid transparent;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mute-btn.is-muted {
+      color: var(--countdown);
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .mute-btn.is-muted:active { background: rgba(248, 113, 113, 0.24); }
+
+    .mute-icon {
+      width: 26px;
+      height: 26px;
+      display: block;
     }
 
     .mode-badge {
@@ -135,56 +149,18 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       line-height: 1.1;
-      cursor: pointer;
-      touch-action: manipulation;
       transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
 
-    .mode-badge:active {
-      background: var(--menu-bg);
-    }
+    .mode-badge:active { background: var(--menu-bg); }
 
     .mode-badge.is-sync {
-      color: #93c5fd;
+      color: var(--accent);
       background: rgba(37, 99, 235, 0.14);
       border-color: rgba(59, 130, 246, 0.45);
     }
 
-    .mute-btn {
-      background: transparent;
-      color: var(--idle);
-      border: 1px solid transparent;
-      width: 48px;
-      height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      border-radius: 10px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .mute-btn:active {
-      background: var(--menu-bg);
-    }
-
-    .mute-btn.is-muted {
-      color: var(--countdown);
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
-    .mute-btn.is-muted:active {
-      background: rgba(248, 113, 113, 0.24);
-    }
-
-    .mute-icon {
-      width: 26px;
-      height: 26px;
-      display: block;
-    }
+    /* ---------- Меню ---------- */
 
     .menu-panel {
       position: absolute;
@@ -192,7 +168,7 @@
       left: 0;
       z-index: 30;
       width: min(340px, calc(100% - 4px));
-      max-height: calc(var(--app-height, 100svh) - var(--pad-top) - var(--pad-bottom) - 56px);
+      max-height: calc(var(--app-height) - var(--pad-top) - var(--pad-bottom) - 56px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--menu-bg);
@@ -209,6 +185,12 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       padding: 4px 8px 8px;
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--menu-border);
+      margin: 8px 0;
     }
 
     .mode-switch {
@@ -231,8 +213,6 @@
       font-weight: 700;
       background: transparent;
       color: var(--subtle);
-      cursor: pointer;
-      touch-action: manipulation;
       transition: background-color 0.12s ease, color 0.12s ease;
     }
 
@@ -241,9 +221,7 @@
       color: #ffffff;
     }
 
-    .mode-switch-btn:active:not(.is-active) {
-      background: rgba(51, 65, 85, 0.55);
-    }
+    .mode-switch-btn:active:not(.is-active) { background: rgba(51, 65, 85, 0.55); }
 
     .menu-check {
       display: flex;
@@ -257,22 +235,7 @@
       cursor: pointer;
     }
 
-    .menu-check-sub {
-      padding-left: 34px;
-      padding-top: 6px;
-      padding-bottom: 8px;
-      font-size: 14px;
-    }
-
-    .menu-check.is-disabled,
-    .menu-action.is-disabled,
-    .slot-btn.is-disabled {
-      opacity: 0.45;
-    }
-
-    .menu-check:active {
-      background: var(--menu-border);
-    }
+    .menu-check:active { background: var(--menu-border); }
 
     .menu-check input {
       width: 20px;
@@ -281,16 +244,21 @@
       accent-color: #3b82f6;
     }
 
+    .menu-check-sub {
+      padding: 6px 8px 8px 34px;
+      font-size: 14px;
+    }
+
+    .is-disabled { opacity: 0.45; }
+
     .menu-override-note {
       font-size: 12px;
-      color: #93c5fd;
+      color: var(--accent);
       padding: 0 8px 6px 38px;
       line-height: 1.3;
     }
 
-    .menu-details {
-      border-radius: 8px;
-    }
+    .menu-details { border-radius: 8px; }
 
     .menu-summary {
       list-style: none;
@@ -303,17 +271,10 @@
       font-size: 15px;
       font-weight: 600;
       color: var(--idle);
-      cursor: pointer;
-      touch-action: manipulation;
     }
 
-    .menu-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .menu-summary:active {
-      background: var(--menu-border);
-    }
+    .menu-summary::-webkit-details-marker { display: none; }
+    .menu-summary:active { background: var(--menu-border); }
 
     .menu-summary-right {
       display: inline-flex;
@@ -326,7 +287,7 @@
     }
 
     .menu-summary-count {
-      color: #93c5fd;
+      color: var(--accent);
       background: rgba(37, 99, 235, 0.22);
       border: 1px solid rgba(59, 130, 246, 0.35);
       border-radius: 999px;
@@ -340,17 +301,32 @@
       transition: transform 0.15s ease;
     }
 
-    .menu-details[open] .menu-summary-arrow {
-      transform: rotate(180deg);
+    .menu-details[open] .menu-summary-arrow { transform: rotate(180deg); }
+    .sound-settings-body { padding-top: 2px; }
+
+    .menu-action {
+      width: 100%;
+      background: transparent;
+      color: var(--idle);
+      border: 0;
+      text-align: left;
+      font-size: 15px;
+      padding: 12px 8px;
+      border-radius: 8px;
     }
 
-    .sound-settings-body {
-      padding-top: 2px;
+    .menu-action:active:not(:disabled) { background: var(--menu-border); }
+
+    .menu-meta {
+      font-size: 12px;
+      color: var(--subtle);
+      padding: 6px 8px 2px;
+      line-height: 1.35;
     }
 
-    .sound-slots-wrap {
-      padding: 4px 2px 4px;
-    }
+    /* ---------- Свои звуковые файлы ---------- */
+
+    .sound-slots-wrap { padding: 4px 2px; }
 
     .sound-slots-hint {
       font-size: 12px;
@@ -372,9 +348,7 @@
       padding: 8px 10px;
     }
 
-    .sound-slot.is-custom {
-      border-color: rgba(59, 130, 246, 0.45);
-    }
+    .sound-slot.is-custom { border-color: rgba(59, 130, 246, 0.45); }
 
     .sound-slot-head {
       display: flex;
@@ -410,13 +384,11 @@
       word-break: break-word;
     }
 
-    .sound-slot-meta.is-custom {
-      color: #93c5fd;
-    }
+    .is-custom .sound-slot-meta { color: var(--accent); }
 
     .sound-slot-err {
       font-size: 11.5px;
-      color: #fbbf24;
+      color: var(--wait);
       margin-top: 4px;
       line-height: 1.3;
     }
@@ -448,9 +420,7 @@
       touch-action: manipulation;
     }
 
-    .slot-btn:active:not(:disabled) {
-      background: var(--menu-border);
-    }
+    .slot-btn:active:not(:disabled) { background: var(--menu-border); }
 
     .slot-btn-play {
       min-width: 36px;
@@ -462,9 +432,7 @@
       border-color: rgba(248, 113, 113, 0.35);
     }
 
-    .slot-btn-danger:active:not(:disabled) {
-      background: rgba(127, 29, 29, 0.45);
-    }
+    .slot-btn-danger:active:not(:disabled) { background: rgba(127, 29, 29, 0.45); }
 
     .slot-reset-all {
       width: 100%;
@@ -480,35 +448,7 @@
       pointer-events: none;
     }
 
-    .menu-sep {
-      height: 1px;
-      background: var(--menu-border);
-      margin: 8px 0;
-    }
-
-    .menu-action {
-      width: 100%;
-      background: transparent;
-      color: var(--idle);
-      border: 0;
-      text-align: left;
-      font-size: 15px;
-      padding: 12px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .menu-action:active:not(:disabled) {
-      background: var(--menu-border);
-    }
-
-    .menu-meta {
-      font-size: 12px;
-      color: var(--subtle);
-      padding: 6px 8px 2px;
-      line-height: 1.35;
-    }
+    /* ---------- Таймер ---------- */
 
     .status {
       text-align: center;
@@ -530,8 +470,7 @@
     }
 
     .timer {
-      font-size: clamp(4.2rem, 36vw, 18rem);
-      font-size: clamp(4.2rem, min(36vw, calc(var(--app-height, 100svh) * 0.34)), 18rem);
+      font-size: clamp(4.2rem, min(36vw, calc(var(--app-height) * 0.34)), 18rem);
       font-weight: 800;
       line-height: 0.95;
       color: var(--idle);
@@ -542,9 +481,7 @@
     }
 
     @keyframes tenSecPulse {
-      0% {
-        transform: scale(1);
-      }
+      0% { transform: scale(1); }
       14% {
         transform: scale(1.42);
         color: var(--wait);
@@ -561,15 +498,15 @@
       }
     }
 
-    .timer.pulse-10 {
-      animation: tenSecPulse 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .timer.pulse-10 { animation: tenSecPulse 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .timer.state-run { color: var(--run); }
     .timer.state-wait { color: var(--wait); }
-    .timer.state-paused { color: var(--paused); }
     .timer.state-countdown { color: var(--countdown); }
-    .timer.state-done { color: var(--done); }
+    .timer.state-paused,
+    .timer.state-done { color: var(--subtle); }
+
+    /* ---------- Кнопки ---------- */
 
     .controls {
       flex-shrink: 0;
@@ -578,33 +515,21 @@
       margin: 0 auto;
     }
 
+    /* Узкий экран: Минута сверху, Дуплет и Блиц под ней; Пауза/Сброс друг под другом */
     .btn-group {
       display: grid;
       gap: 10px;
       width: 100%;
     }
 
-    /* Узкий экран: Минута сверху, Дуплет и Блиц под ней; Пауза/Сброс друг под другом */
-    .btn-group.modes {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .btn-group.modes .btn-wide {
-      grid-column: 1 / -1;
-    }
-
-    .btn-group.active {
-      grid-template-columns: 1fr;
-    }
+    .btn-group.modes { grid-template-columns: 1fr 1fr; }
+    .btn-group.modes .btn-wide { grid-column: 1 / -1; }
+    .btn-group.active { grid-template-columns: 1fr; }
 
     /* Широкий экран: все кнопки в один ряд */
     @media (min-width: 561px) {
-      .btn-group.modes {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .btn-group.modes .btn-wide {
-        grid-column: auto;
-      }
+      .btn-group.modes { grid-template-columns: repeat(3, 1fr); }
+      .btn-group.modes .btn-wide { grid-column: auto; }
       .btn-group.active {
         grid-template-columns: repeat(2, 1fr);
         max-width: 460px;
@@ -620,21 +545,14 @@
       font-size: clamp(18px, 4vw, 21px);
       font-weight: 700;
       color: #ffffff;
-      cursor: pointer;
-      touch-action: manipulation;
       transition: transform 0.06s ease, background-color 0.12s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
+    .btn:active { transform: scale(0.98); }
     .btn-mode { background: var(--mode-bg); }
     .btn-mode:active { background: var(--mode-active); }
-
     .btn-action { background: var(--action-bg); }
     .btn-action:active { background: var(--action-active); }
-
     .btn-reset { background: var(--reset-bg); }
     .btn-reset:active { background: var(--reset-active); }
 
@@ -647,28 +565,18 @@
       min-height: 0;
     }
 
-    .audio-warning {
-      color: #fbbf24;
-    }
+    .audio-warning { color: var(--wait); }
 
     /* Подсказка про клавиатуру только на устройствах с мышью/клавиатурой */
-    .kb-hint {
-      display: none;
-    }
+    .kb-hint { display: none; }
 
     @media (hover: hover) and (pointer: fine) {
-      .kb-hint {
-        display: block;
-      }
+      .kb-hint { display: block; }
     }
 
     @media (max-height: 500px) {
-      .btn {
-        padding: 11px 14px;
-      }
-      .btn-group {
-        gap: 8px;
-      }
+      .btn { padding: 11px 14px; }
+      .btn-group { gap: 8px; }
       .status {
         font-size: 18px;
         padding-top: 0;
@@ -681,9 +589,9 @@
 
   <div class="app">
     <div class="top-bar">
-      <button id="menuBtn" class="menu-btn" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Меню" aria-expanded="false">☰</button>
       <button id="modeBadgeBtn" class="mode-badge" type="button" aria-label="Сменить режим">Турнир</button>
-      <button id="muteBtn" class="mute-btn" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук включён (M)">
+      <button id="muteBtn" class="icon-btn mute-btn" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук включён (M)">
         <svg id="iconSoundOn" class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -695,15 +603,17 @@
           <line x1="16" y1="9" x2="22" y2="15"></line>
         </svg>
       </button>
+
+      <!-- data-only: показывать только в этом режиме; data-setting: ключ настройки чекбокса -->
       <div id="menuPanel" class="menu-panel" hidden>
         <div class="menu-title">Режим</div>
         <div class="mode-switch" role="group" aria-label="Выбор режима">
-          <button id="modeOptTournament" class="mode-switch-btn is-active" type="button" aria-pressed="true">Турнир</button>
-          <button id="modeOptSync" class="mode-switch-btn" type="button" aria-pressed="false">Синхрон</button>
+          <button class="mode-switch-btn is-active" type="button" data-mode="tournament" aria-pressed="true">Турнир</button>
+          <button class="mode-switch-btn" type="button" data-mode="sync" aria-pressed="false">Синхрон</button>
         </div>
         <div class="menu-sep"></div>
 
-        <details id="soundSettingsDetails" class="menu-details">
+        <details class="menu-details">
           <summary class="menu-summary">
             <span id="soundSettingsTitle">Настройки звука (Турнир)</span>
             <span class="menu-summary-right">
@@ -711,59 +621,59 @@
             </span>
           </summary>
           <div class="sound-settings-body">
-            <div id="tournamentSettings">
+            <div data-only="tournament">
               <label class="menu-check">
-                <input type="checkbox" id="optTimeAtStart" />
+                <input type="checkbox" data-setting="playTimeAtStart" />
                 <span>time.mp3 при старте</span>
               </label>
               <label class="menu-check">
-                <input type="checkbox" id="optTimeNextSegment" />
+                <input type="checkbox" data-setting="playTimeOnNextSegment" />
                 <span>time.mp3 после «Продолжить»</span>
               </label>
               <label class="menu-check">
-                <input type="checkbox" id="opt10SecMinute" />
+                <input type="checkbox" data-setting="play10Seconds" />
                 <span>10_seconds.mp3 в «Минуте»</span>
               </label>
               <label class="menu-check">
-                <input type="checkbox" id="opt10SecDupletBlitz" />
+                <input type="checkbox" data-setting="play10SecondsDupletBlitz" />
                 <span>10_seconds.mp3 в дуплете/блице (последний отрезок)</span>
               </label>
               <label class="menu-check">
-                <input type="checkbox" id="optTimeEnd" />
+                <input type="checkbox" data-setting="playTimeEnd" />
                 <span>time_end.mp3 в конце минуты</span>
               </label>
             </div>
 
-            <div id="syncSettings" hidden>
+            <div data-only="sync" hidden>
               <label class="menu-check">
-                <input type="checkbox" id="optSyncBeepNextSegment" />
+                <input type="checkbox" data-setting="syncBeepOnNextSegment" />
                 <span>Писк после «Продолжить»</span>
               </label>
               <label class="menu-check">
-                <input type="checkbox" id="optSyncBeep10DupletBlitz" />
+                <input type="checkbox" data-setting="syncBeep10SecDupletBlitz" />
                 <span>Писк на 10 сек. в дуплете/блице (последний отрезок)</span>
               </label>
             </div>
 
             <label class="menu-check">
-              <input type="checkbox" id="optCountdown" />
+              <input type="checkbox" data-setting="enableCountdown" />
               <span>Обратный отсчёт 10 → 0</span>
             </label>
-            <label class="menu-check menu-check-sub" id="optCountdownSoundWrap">
-              <input type="checkbox" id="optCountdownSound" />
+            <label class="menu-check menu-check-sub" data-only="tournament">
+              <input type="checkbox" id="optCountdownSound" data-setting="playCountdownSound" />
               <span>Звук отсчёта (countdown.mp3)</span>
             </label>
-            <label class="menu-check" id="optCustomBeepWrap">
-              <input type="checkbox" id="optCustomBeep" />
+            <label class="menu-check">
+              <input type="checkbox" id="optCustomBeep" data-setting="useCustomBeepMp3" />
               <span id="optCustomBeepLabel">Свой media/beep.mp3 вместо писка</span>
             </label>
             <div id="optCustomBeepOverrideNote" class="menu-override-note" hidden>
               Перекрыто файлом с устройства
             </div>
 
-            <div id="optCustomEndBeepWrap" hidden>
-              <label class="menu-check" id="optCustomEndBeepCheckWrap">
-                <input type="checkbox" id="optCustomEndBeep" />
+            <div data-only="sync" hidden>
+              <label class="menu-check">
+                <input type="checkbox" id="optCustomEndBeep" data-setting="useCustomEndBeepMp3" />
                 <span>Свой media/long-beep.mp3 вместо длинного писка</span>
               </label>
               <div id="optCustomEndBeepOverrideNote" class="menu-override-note" hidden>
@@ -774,7 +684,7 @@
         </details>
 
         <div class="menu-sep"></div>
-        <details id="customFilesDetails" class="menu-details">
+        <details class="menu-details">
           <summary class="menu-summary">
             <span>Свои звуковые файлы</span>
             <span class="menu-summary-right">
@@ -795,12 +705,12 @@
 
         <div class="menu-sep"></div>
         <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
-        <button id="testEndBeepBtn" class="menu-action" type="button" hidden>Тест длинного писка</button>
+        <button id="testEndBeepBtn" class="menu-action" type="button" data-only="sync" hidden>Тест длинного писка</button>
         <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
         <div id="versionInfo" class="menu-meta">Версия: проверка…</div>
         <div class="menu-sep"></div>
         <label class="menu-check">
-          <input type="checkbox" id="optShowDebug" />
+          <input type="checkbox" data-setting="showDebug" />
           <span>Показывать отладочную информацию</span>
         </label>
         <div id="debugSection" hidden>
@@ -819,9 +729,9 @@
 
     <div class="controls">
       <div id="modeButtons" class="btn-group modes">
-        <button id="btnMinute" class="btn btn-mode btn-wide" type="button">Минута</button>
-        <button id="btnDuplet" class="btn btn-mode" type="button">Дуплет</button>
-        <button id="btnBlitz" class="btn btn-mode" type="button">Блиц</button>
+        <button class="btn btn-mode btn-wide" type="button" data-segments="60">Минута</button>
+        <button class="btn btn-mode" type="button" data-segments="30,30">Дуплет</button>
+        <button class="btn btn-mode" type="button" data-segments="20,20,20">Блиц</button>
       </div>
 
       <div id="activeButtons" class="btn-group active" hidden>
@@ -831,7 +741,7 @@
 
       <div id="hints" class="hints" hidden>
         <div id="audioWarning" class="audio-warning" hidden></div>
-        <div id="kbHint" class="kb-hint">Пробел — пауза/продолжить • Esc — сброс • M — звук</div>
+        <div class="kb-hint">Пробел — пауза/продолжить • Esc — сброс • M — звук</div>
       </div>
     </div>
   </div>
@@ -840,16 +750,11 @@
     (() => {
       'use strict';
 
+      // ================= Константы =================
+
       const SETTINGS_KEY = 'chgk_timer_settings_v1';
       const MODE_TOURNAMENT = 'tournament';
       const MODE_SYNC = 'sync';
-      const DEFAULT_END_BEEP_PATH = './media/long-beep.mp3';
-
-      const IDB_NAME = 'chgk_timer_media_v1';
-      const IDB_VERSION = 1;
-      const IDB_STORE = 'sounds';
-      const MAX_CUSTOM_AUDIO_BYTES = 20 * 1024 * 1024;
-      const AUDIO_FILE_ACCEPT = 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac';
 
       const DEFAULT_SETTINGS = {
         appMode: MODE_TOURNAMENT,
@@ -868,208 +773,142 @@
         showDebug: false,
       };
 
-      const MEDIA_FILES = {
-        time: './media/time.mp3',
-        tenSeconds: './media/10_seconds.mp3',
-        timeEnd: './media/time_end.mp3',
-        countdown: './media/countdown.mp3',
-        beep: './media/beep.mp3',
-        beepEnd: DEFAULT_END_BEEP_PATH,
-      };
-
-      const FILE_LABELS = {
-        time: 'time.mp3',
-        tenSeconds: '10_seconds.mp3',
-        timeEnd: 'time_end.mp3',
-        countdown: 'countdown.mp3',
-        beep: 'beep.mp3',
-        beepEnd: 'long-beep.mp3',
-      };
-
-      const SOUND_SLOTS = [
-        {
-          key: 'time',
-          title: 'Старт минуты',
-          tag: 'Турнир',
-          defaultLabel: () => 'media/time.mp3',
-        },
-        {
-          key: 'tenSeconds',
-          title: '10 секунд',
-          tag: 'Турнир',
-          defaultLabel: () => 'media/10_seconds.mp3',
-        },
-        {
-          key: 'timeEnd',
-          title: 'Конец минуты',
-          tag: 'Турнир',
-          defaultLabel: () => 'media/time_end.mp3',
-        },
-        {
-          key: 'countdown',
-          title: 'Обратный отсчёт',
-          tag: 'Турнир',
-          defaultLabel: () => 'media/countdown.mp3',
-        },
-        {
-          key: 'beep',
+      // Все звуки приложения. Порядок задаёт порядок строк в «Своих звуковых файлах».
+      // synth — звук, для которого есть встроенный писк; файл из media/ берётся вместо него,
+      // только если включена настройка synth.fileSetting.
+      const SOUNDS = {
+        time: { file: 'time.mp3', title: 'Старт минуты', tag: 'Турнир' },
+        tenSeconds: { file: '10_seconds.mp3', title: '10 секунд', tag: 'Турнир' },
+        timeEnd: { file: 'time_end.mp3', title: 'Конец минуты', tag: 'Турнир' },
+        countdown: { file: 'countdown.mp3', title: 'Обратный отсчёт', tag: 'Турнир' },
+        beep: {
+          file: 'beep.mp3',
           title: 'Короткий писк',
           tag: 'Оба',
-          defaultLabel: (s) => (s.useCustomBeepMp3 ? 'media/beep.mp3' : 'встроенный 0,25 с'),
+          synth: { seconds: 0.25, fileSetting: 'useCustomBeepMp3', builtin: 'встроенный 0,25 с', name: 'короткий писк' },
         },
-        {
-          key: 'beepEnd',
+        beepEnd: {
+          file: 'long-beep.mp3',
           title: 'Длинный писк',
           tag: 'Синхрон',
-          defaultLabel: (s) =>
-            s.useCustomEndBeepMp3 ? 'media/long-beep.mp3' : 'встроенный 1 с',
+          synth: { seconds: 1.0, fileSetting: 'useCustomEndBeepMp3', builtin: 'встроенный 1 с', name: 'длинный писк' },
         },
-      ];
+      };
+
+      const IDB_NAME = 'chgk_timer_media_v1';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'sounds';
+      const MAX_CUSTOM_AUDIO_BYTES = 20 * 1024 * 1024;
+      const AUDIO_FILE_ACCEPT = 'audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac';
 
       // Тихий WAV (10 мс, 8 кГц) только для старых iOS без navigator.audioSession
       const SILENT_WAV_DATA_URI =
-        'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+        'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
-      const TEN_SECONDS_MARK = 10.0;
-      const COUNTDOWN_SECONDS = 10;
-      const PRE_COUNTDOWN_FALLBACK_SEC = 2.0;
-      const PRE_COUNTDOWN_MAX_SEC = 15.0;
-      const TICK_MS = 40;
-
-      const BEEP_FREQ_HZ = 880.0;
-      const BEEP_DURATION_SEC = 0.25;
-      const LONG_BEEP_DURATION_SEC = 1.0;
+      const BEEP_FREQ_HZ = 880;
       const BEEP_VOLUME = 0.6;
+
+      const TEN_SECONDS_MARK = 10;
+      const COUNTDOWN_SECONDS = 10;
+      const PRE_COUNTDOWN_FALLBACK_SEC = 2;
+      const PRE_COUNTDOWN_MAX_SEC = 15;
+      const TICK_MS = 40;
 
       const STATE_IDLE = 'idle';
       const STATE_SEGMENT = 'segment';
       const STATE_BETWEEN = 'between';
-      const STATE_PRE_COUNTDOWN = 'pre_countdown';
+      const STATE_PRE_COUNTDOWN = 'pre_countdown'; // звучит финальный сигнал
       const STATE_COUNTDOWN = 'countdown';
       const STATE_PAUSED = 'paused';
       const STATE_DONE = 'done';
 
-      const TIMER_STATE_CLASSES = [
-        'state-run',
-        'state-wait',
-        'state-paused',
-        'state-countdown',
-        'state-done',
-      ];
+      const TIMER_STATE_CLASSES = ['state-run', 'state-wait', 'state-paused', 'state-countdown', 'state-done'];
 
-      function formatFileSize(bytes) {
-        if (!Number.isFinite(bytes) || bytes <= 0) return '';
-        if (bytes < 1024) return `${bytes} Б`;
-        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
-        return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
-      }
+      const noop = () => {};
+
+      // ================= Настройки =================
 
       function loadSettings() {
         try {
-          const raw = localStorage.getItem(SETTINGS_KEY);
-          if (!raw) return { ...DEFAULT_SETTINGS };
-          const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
-          if (merged.appMode !== MODE_TOURNAMENT && merged.appMode !== MODE_SYNC) {
-            merged.appMode = MODE_TOURNAMENT;
-          }
+          const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+          if (merged.appMode !== MODE_SYNC) merged.appMode = MODE_TOURNAMENT;
           return merged;
         } catch {
           return { ...DEFAULT_SETTINGS };
         }
       }
 
-      function saveSettings(s) {
+      function saveSettings() {
         try {
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         } catch {
           // игнорируем переполнение/запрет localStorage
         }
       }
 
+      // ================= IndexedDB (свои звуки) =================
+
       function openCustomDb() {
         return new Promise((resolve) => {
-          if (!('indexedDB' in window)) {
-            resolve(null);
-            return;
-          }
           try {
             const req = indexedDB.open(IDB_NAME, IDB_VERSION);
             req.onupgradeneeded = () => {
-              const db = req.result;
-              if (!db.objectStoreNames.contains(IDB_STORE)) {
-                db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+              if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+                req.result.createObjectStore(IDB_STORE, { keyPath: 'key' });
               }
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
             req.onblocked = () => resolve(null);
           } catch {
-            resolve(null);
+            resolve(null); // в том числе если indexedDB нет вовсе
           }
         });
       }
 
-      function idbReadAll(db) {
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const store = tx.objectStore(IDB_STORE);
-            const req = store.getAll();
-            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-            req.onerror = () => resolve([]);
-          } catch {
-            resolve([]);
-          }
-        });
-      }
-
-      function idbPut(db, record) {
+      // Выполняет одну операцию в транзакции и отдаёт результат после её завершения
+      function idbRequest(db, mode, operation) {
         return new Promise((resolve, reject) => {
           try {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            const store = tx.objectStore(IDB_STORE);
-            const req = store.put(record);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error || req.error || new Error('idb_write_error'));
-            tx.onabort = () => reject(tx.error || req.error || new Error('idb_write_abort'));
+            const tx = db.transaction(IDB_STORE, mode);
+            const req = operation(tx.objectStore(IDB_STORE));
+            const fail = () => reject(tx.error || req.error || new Error('idb_error'));
+            tx.oncomplete = () => resolve(req.result);
+            tx.onerror = fail;
+            tx.onabort = fail;
           } catch (err) {
             reject(err);
           }
         });
       }
 
-      function idbDelete(db, key) {
+      // ================= Звук =================
+
+      // Колбэки + промис: старый Safari поддерживает только колбэки
+      function decodeAudio(ctx, raw) {
         return new Promise((resolve, reject) => {
-          try {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).delete(key);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error || new Error('idb_delete_error'));
-            tx.onabort = () => reject(tx.error || new Error('idb_delete_abort'));
-          } catch (err) {
-            reject(err);
+          const maybePromise = ctx.decodeAudioData(raw.slice(0), resolve, reject);
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise.then(resolve, reject);
           }
         });
       }
 
-      function idbClear(db) {
-        return new Promise((resolve, reject) => {
-          try {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).clear();
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error || new Error('idb_clear_error'));
-            tx.onabort = () => reject(tx.error || new Error('idb_clear_abort'));
-          } catch (err) {
-            reject(err);
-          }
-        });
+      // Один общий промис на ключ, пока задача выполняется
+      function once(map, key, job) {
+        if (!map.has(key)) {
+          const promise = job().finally(() => {
+            if (map.get(key) === promise) map.delete(key);
+          });
+          map.set(key, promise);
+        }
+        return map.get(key);
       }
 
       class AudioEngine {
-        constructor(onStatusChange) {
-          this.onStatusChange = onStatusChange;
-          this.muted = false;
+        constructor(settings, onChange) {
+          this.settings = settings;
+          this.onChange = onChange;
           this.ctx = null;
           this.unlocked = false;
           this.rawBuffers = new Map();
@@ -1079,230 +918,248 @@
           this.missingKeys = new Set();
           this.errorKeys = new Set();
           this.activeSources = new Set();
-          this.keyVersions = new Map();
+          this.keyVersions = new Map(); // чтобы отбрасывать результаты для заменённого файла
           this.customMeta = new Map();
           this.db = null;
           this.idbAvailable = 'indexedDB' in window;
-          this.idbLoaded = false;
-          this.timeEndToken = 0;
           this.previewSource = null;
           this.previewToken = 0;
           this.isIOS =
             /iP(hone|ad|od)/i.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
           this.legacyUnmuteEl = null;
-
-          this.idbReadyPromise = this.initCustomStore();
+          this.idbReady = this.loadCustomFiles();
         }
 
-        getKeyVersion(key) {
+        get muted() {
+          return !!this.settings.muted;
+        }
+
+        version(key) {
           return this.keyVersions.get(key) || 0;
         }
 
-        bumpKeyVersion(key) {
-          const next = this.getKeyVersion(key) + 1;
-          this.keyVersions.set(key, next);
-          return next;
+        // Забывает всё, что известно о звуке (после замены или удаления файла)
+        invalidate(key) {
+          this.keyVersions.set(key, this.version(key) + 1);
+          [this.customMeta, this.rawBuffers, this.decodedBuffers, this.fetchPromises,
+            this.decodePromises, this.missingKeys, this.errorKeys].forEach((c) => c.delete(key));
         }
 
-        hasCustom(key) {
-          return this.customMeta.has(key);
+        // Звук заменяется встроенным писком, а не берётся из файла
+        usesSynth(key) {
+          const { synth } = SOUNDS[key];
+          return !!synth && !this.customMeta.has(key) && !this.settings[synth.fileSetting];
         }
 
-        getCustomMeta(key) {
-          return this.customMeta.get(key) || null;
-        }
+        // ---------- Свои файлы ----------
 
-        getCustomCount() {
-          return this.customMeta.size;
-        }
-
-        async initCustomStore() {
+        async loadCustomFiles() {
           try {
-            const db = await openCustomDb();
-            this.db = db;
-            if (!db) {
+            this.db = await openCustomDb();
+            if (!this.db) {
               this.idbAvailable = false;
-              this.idbLoaded = true;
-              this.notifyChange();
               return;
             }
-            const rows = await idbReadAll(db);
+            const rows = await idbRequest(this.db, 'readonly', (store) => store.getAll()).catch(() => []);
             rows.forEach((row) => {
-              if (!row || typeof row.key !== 'string' || !Object.prototype.hasOwnProperty.call(MEDIA_FILES, row.key)) {
-                return;
-              }
-              if (!(row.data instanceof ArrayBuffer) || row.data.byteLength === 0) {
-                return;
-              }
-              this.bumpKeyVersion(row.key);
+              if (!row || !Object.prototype.hasOwnProperty.call(SOUNDS, row.key)) return;
+              if (!(row.data instanceof ArrayBuffer) || row.data.byteLength === 0) return;
+              this.invalidate(row.key);
               this.customMeta.set(row.key, {
                 name: typeof row.name === 'string' && row.name ? row.name : 'audio',
                 size: Number.isFinite(row.size) ? row.size : row.data.byteLength,
-                type: typeof row.type === 'string' ? row.type : '',
               });
               this.rawBuffers.set(row.key, row.data);
-              this.decodedBuffers.delete(row.key);
-              this.missingKeys.delete(row.key);
-              this.errorKeys.delete(row.key);
             });
           } catch {
             this.idbAvailable = false;
           } finally {
-            this.idbLoaded = true;
-            this.notifyChange();
+            // не синхронно из конструктора: openCustomDb всегда асинхронен
+            this.onChange();
           }
         }
 
         async saveCustomFile(key, file) {
-          if (!file) return { ok: false, error: 'Файл не выбран' };
-          if (file.size > MAX_CUSTOM_AUDIO_BYTES) {
-            return { ok: false, error: 'Файл больше 20 МБ — выберите более компактный' };
-          }
-          await this.idbReadyPromise;
-          if (!this.db) {
-            return { ok: false, error: 'Локальное хранилище недоступно (проверьте приватный режим)' };
-          }
+          const fail = (error) => ({ ok: false, error });
+          if (file.size > MAX_CUSTOM_AUDIO_BYTES) return fail('Файл больше 20 МБ — выберите более компактный');
+          await this.idbReady;
+          if (!this.db) return fail('Локальное хранилище недоступно (проверьте приватный режим)');
 
           let raw;
           try {
             raw = await file.arrayBuffer();
           } catch {
-            return { ok: false, error: 'Не удалось прочитать файл' };
+            return fail('Не удалось прочитать файл');
           }
-          if (!raw || raw.byteLength === 0) {
-            return { ok: false, error: 'Файл пустой или не загружен с облака' };
-          }
+          if (!raw || raw.byteLength === 0) return fail('Файл пустой или не загружен с облака');
 
           // Проверяем декодирование сразу, чтобы не перезаписать рабочий звук нечитаемым файлом
           let decoded = null;
           const ctx = this.ensureContext();
           if (ctx) {
             try {
-              const copy = raw.slice(0);
-              decoded = await new Promise((resolve, reject) => {
-                const maybePromise = ctx.decodeAudioData(copy, resolve, reject);
-                if (maybePromise && typeof maybePromise.then === 'function') {
-                  maybePromise.then(resolve, reject);
-                }
-              });
+              decoded = await decodeAudio(ctx, raw);
             } catch {
-              return {
-                ok: false,
-                error: 'Формат не поддерживается (попробуйте MP3, M4A или WAV)',
-              };
+              return fail('Формат не поддерживается (попробуйте MP3, M4A или WAV)');
             }
           }
 
-          const record = {
-            key,
-            name: file.name || 'custom-audio',
-            type: file.type || '',
-            size: file.size || raw.byteLength,
-            data: raw.slice(0),
-            updatedAt: Date.now(),
-          };
-
+          const meta = { name: file.name || 'custom-audio', size: file.size || raw.byteLength };
+          const record = { key, ...meta, type: file.type || '', data: raw, updatedAt: Date.now() };
           try {
-            await idbPut(this.db, record);
+            await idbRequest(this.db, 'readwrite', (store) => store.put(record));
           } catch (err) {
-            const isQuota = err && err.name === 'QuotaExceededError';
-            return {
-              ok: false,
-              error: isQuota
-                ? 'Недостаточно памяти в браузере'
-                : 'Не удалось сохранить файл в память устройства',
-            };
+            return fail(err && err.name === 'QuotaExceededError'
+              ? 'Недостаточно памяти в браузере'
+              : 'Не удалось сохранить файл в память устройства');
           }
 
-          this.bumpKeyVersion(key);
-          this.customMeta.set(key, {
-            name: record.name,
-            size: record.size,
-            type: record.type,
-          });
+          this.invalidate(key);
+          this.customMeta.set(key, meta);
           this.rawBuffers.set(key, raw);
-          this.fetchPromises.delete(key);
-          this.decodePromises.delete(key);
-          this.missingKeys.delete(key);
-          this.errorKeys.delete(key);
-          if (decoded) {
-            this.decodedBuffers.set(key, decoded);
-          } else {
-            this.decodedBuffers.delete(key);
-          }
-          this.notifyChange();
+          if (decoded) this.decodedBuffers.set(key, decoded);
+          this.onChange();
           return { ok: true };
         }
 
-        async clearCustomFile(key, settings) {
-          await this.idbReadyPromise;
+        async clearCustomFile(key) {
+          await this.idbReady;
           if (this.db) {
             try {
-              await idbDelete(this.db, key);
+              await idbRequest(this.db, 'readwrite', (store) => store.delete(key));
             } catch {
               return { ok: false, error: 'Не удалось удалить файл из памяти' };
             }
           }
-          this.bumpKeyVersion(key);
-          this.customMeta.delete(key);
-          this.rawBuffers.delete(key);
-          this.decodedBuffers.delete(key);
-          this.fetchPromises.delete(key);
-          this.decodePromises.delete(key);
-          this.missingKeys.delete(key);
-          this.errorKeys.delete(key);
-          if (settings && this.getActiveKeys(settings).includes(key)) {
-            this.fetchRaw(key);
-          }
-          this.notifyChange();
+          this.invalidate(key);
+          if (this.activeKeys().includes(key)) this.fetchRaw(key);
+          this.onChange();
           return { ok: true };
         }
 
-        async clearAllCustomFiles(settings) {
-          await this.idbReadyPromise;
-          const prevKeys = [...this.customMeta.keys()];
+        async clearAllCustomFiles() {
+          await this.idbReady;
+          const keys = [...this.customMeta.keys()];
           if (this.db) {
             try {
-              await idbClear(this.db);
+              await idbRequest(this.db, 'readwrite', (store) => store.clear());
             } catch {
               return { ok: false, error: 'Не удалось очистить сохранённые файлы' };
             }
           }
-          prevKeys.forEach((key) => {
-            this.bumpKeyVersion(key);
-            this.customMeta.delete(key);
-            this.rawBuffers.delete(key);
-            this.decodedBuffers.delete(key);
-            this.fetchPromises.delete(key);
-            this.decodePromises.delete(key);
-            this.missingKeys.delete(key);
-            this.errorKeys.delete(key);
-          });
-          if (settings) {
-            this.preloadForSettings(settings);
-          }
-          this.notifyChange();
+          keys.forEach((key) => this.invalidate(key));
+          this.preload();
+          this.onChange();
           return { ok: true };
         }
 
-        setMuted(muted) {
-          this.muted = !!muted;
-          if (this.muted) {
-            this.stopAll(false);
+        // ---------- Загрузка и декодирование ----------
+
+        activeKeys() {
+          if (this.settings.appMode === MODE_SYNC) {
+            return ['beep', 'beepEnd'].filter((key) => !this.usesSynth(key));
           }
-          this.notifyChange();
+          return ['time', 'tenSeconds', 'timeEnd', 'countdown', 'beep'];
         }
 
-        setPlaybackSession() {
+        preload() {
+          this.idbReady.then(() => this.activeKeys().forEach((key) => this.fetchRaw(key)));
+        }
+
+        decodeAllInBackground() {
           if (this.muted) return;
-          try {
-            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
-              navigator.audioSession.type = 'playback';
+          this.idbReady.then(() => {
+            const keys = this.activeKeys();
+            // Сначала time.mp3, чтобы первый старт прозвучал мгновенно
+            const first = keys.includes('time') ? this.decodeKey('time') : Promise.resolve();
+            first.then(() => keys.forEach((key) => this.decodeKey(key)));
+          });
+        }
+
+        fetchRaw(key) {
+          if (this.rawBuffers.has(key)) return Promise.resolve(this.rawBuffers.get(key));
+          return once(this.fetchPromises, key, async () => {
+            await this.idbReady;
+            if (this.rawBuffers.has(key)) return this.rawBuffers.get(key); // нашёлся свой файл
+            const version = this.version(key);
+            let data = null;
+            try {
+              const res = await fetch(`./media/${SOUNDS[key].file}`);
+              if (res.ok) data = await res.arrayBuffer();
+            } catch {
+              data = null;
             }
-          } catch {
-            // старые Safari или другие браузеры
+            if (version !== this.version(key)) return null;
+            if (data) {
+              this.rawBuffers.set(key, data);
+              this.missingKeys.delete(key);
+            } else {
+              this.missingKeys.add(key);
+            }
+            this.onChange();
+            return data;
+          });
+        }
+
+        decodeKey(key) {
+          if (this.decodedBuffers.has(key)) return Promise.resolve(this.decodedBuffers.get(key));
+          return once(this.decodePromises, key, async () => {
+            await this.idbReady;
+            if (this.decodedBuffers.has(key)) return this.decodedBuffers.get(key);
+            const version = this.version(key);
+            const ctx = this.ensureContext();
+            if (!ctx) return null;
+            const raw = await this.fetchRaw(key);
+            if (!raw || version !== this.version(key)) return null;
+            let decoded = null;
+            try {
+              decoded = await decodeAudio(ctx, raw);
+            } catch {
+              decoded = null;
+            }
+            if (version !== this.version(key)) return null;
+            if (decoded) {
+              this.decodedBuffers.set(key, decoded);
+              this.errorKeys.delete(key);
+            } else {
+              this.errorKeys.add(key);
+            }
+            this.onChange();
+            return decoded;
+          });
+        }
+
+        // ---------- AudioContext и разблокировка ----------
+
+        ensureContext() {
+          if (!this.muted) {
+            try {
+              if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                navigator.audioSession.type = 'playback';
+              }
+            } catch {
+              // старые Safari или другие браузеры
+            }
           }
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+            if (this.ctx.addEventListener) this.ctx.addEventListener('statechange', () => this.onChange());
+          }
+          return this.ctx;
+        }
+
+        isAsleep() {
+          return !!this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted');
+        }
+
+        // Контекст, готовый к воспроизведению
+        wakeContext() {
+          const ctx = this.ensureContext();
+          if (ctx && this.isAsleep()) ctx.resume().catch(noop);
+          return ctx;
         }
 
         ensureLegacyUnmute() {
@@ -1320,7 +1177,7 @@
             }
             if (this.legacyUnmuteEl.paused) {
               const p = this.legacyUnmuteEl.play();
-              if (p && typeof p.catch === 'function') p.catch(() => {});
+              if (p) p.catch(noop);
             }
           } catch {
             // игнорируем
@@ -1328,46 +1185,17 @@
         }
 
         pauseLegacyUnmute() {
-          if (!this.legacyUnmuteEl) return;
-          try {
-            this.legacyUnmuteEl.pause();
-          } catch {
-            // игнорируем
-          }
-        }
-
-        notifyChange() {
-          if (this.onStatusChange) this.onStatusChange();
-        }
-
-        ensureContext() {
-          this.setPlaybackSession();
-          if (!this.ctx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return null;
-            this.ctx = new Ctx();
-            if (typeof this.ctx.addEventListener === 'function') {
-              this.ctx.addEventListener('statechange', () => {
-                this.notifyChange();
-              });
-            }
-          }
-          return this.ctx;
+          if (this.legacyUnmuteEl) this.legacyUnmuteEl.pause();
         }
 
         unlock() {
           if (this.muted) return;
-          this.setPlaybackSession();
-          const ctx = this.ensureContext();
+          const ctx = this.wakeContext();
           if (!ctx) return;
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().catch(() => {});
-          }
           if (!this.unlocked || ctx.state !== 'running') {
             try {
-              const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
               const src = ctx.createBufferSource();
-              src.buffer = silent;
+              src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
               src.connect(ctx.destination);
               src.start(0);
               this.unlocked = true;
@@ -1376,1168 +1204,488 @@
             }
           }
           this.ensureLegacyUnmute();
-          this.notifyChange();
+          this.onChange();
         }
 
         async resume() {
           if (this.muted) return;
-          this.setPlaybackSession();
           const ctx = this.ensureContext();
           if (!ctx) return;
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            try {
-              await ctx.resume();
-            } catch {
-              // игнорируем
-            }
-          }
-          this.notifyChange();
+          if (this.isAsleep()) await ctx.resume().catch(noop);
+          this.onChange();
         }
 
         async suspend() {
           this.pauseLegacyUnmute();
           if (!this.ctx) return;
-          if (this.ctx.state === 'running') {
-            try {
-              await this.ctx.suspend();
-            } catch {
-              // игнорируем
-            }
-          }
-          this.notifyChange();
+          if (this.ctx.state === 'running') await this.ctx.suspend().catch(noop);
+          this.onChange();
         }
 
-        getActiveKeys(settings) {
-          if (settings.appMode === MODE_SYNC) {
-            const keys = [];
-            if (settings.useCustomBeepMp3 || this.hasCustom('beep')) keys.push('beep');
-            if (settings.useCustomEndBeepMp3 || this.hasCustom('beepEnd')) keys.push('beepEnd');
-            return keys;
-          }
-          return ['time', 'tenSeconds', 'timeEnd', 'countdown', 'beep'];
+        // ---------- Воспроизведение ----------
+
+        track(source, onEnded, ...extraNodes) {
+          this.activeSources.add(source);
+          source.onended = () => {
+            this.activeSources.delete(source);
+            [source, ...extraNodes].forEach((node) => node.disconnect());
+            if (onEnded) onEnded();
+          };
+          return source;
         }
 
-        preloadForSettings(settings) {
-          this.idbReadyPromise.then(() => {
-            this.getActiveKeys(settings).forEach((key) => {
-              this.fetchRaw(key);
-            });
-          });
-        }
-
-        fetchRaw(key) {
-          if (this.rawBuffers.has(key) && (this.idbLoaded || this.hasCustom(key))) {
-            return Promise.resolve(this.rawBuffers.get(key));
-          }
-          if (this.fetchPromises.has(key)) {
-            return this.fetchPromises.get(key);
-          }
-          const initialVer = this.getKeyVersion(key);
-
-          const promise = (async () => {
-            await this.idbReadyPromise;
-            // После чтения IndexedDB ключ мог уже заполниться своим файлом или обновиться
-            if (this.rawBuffers.has(key)) {
-              return this.rawBuffers.get(key);
-            }
-            const ver = this.hasCustom(key) ? this.getKeyVersion(key) : Math.max(initialVer, this.getKeyVersion(key));
-            const isStale = () => ver !== this.getKeyVersion(key);
-            const url = MEDIA_FILES[key];
-
-            try {
-              const res = await fetch(url);
-              if (isStale()) return null;
-              if (!res.ok) {
-                this.missingKeys.add(key);
-                this.notifyChange();
-                return null;
-              }
-              const data = await res.arrayBuffer();
-              if (isStale()) return null;
-              this.rawBuffers.set(key, data);
-              this.missingKeys.delete(key);
-              this.notifyChange();
-              return data;
-            } catch {
-              if (isStale()) return null;
-              this.missingKeys.add(key);
-              this.notifyChange();
-              return null;
-            } finally {
-              if (this.fetchPromises.get(key) === promise) {
-                this.fetchPromises.delete(key);
-              }
-            }
-          })();
-          this.fetchPromises.set(key, promise);
-          return promise;
-        }
-
-        decodeKey(key) {
-          if (this.decodedBuffers.has(key)) {
-            return Promise.resolve(this.decodedBuffers.get(key));
-          }
-          if (this.decodePromises.has(key)) {
-            return this.decodePromises.get(key);
-          }
-          const promise = (async () => {
-            await this.idbReadyPromise;
-            if (this.decodedBuffers.has(key)) {
-              return this.decodedBuffers.get(key);
-            }
-            const ver = this.getKeyVersion(key);
-            const isStale = () => ver !== this.getKeyVersion(key);
-            const ctx = this.ensureContext();
-            if (!ctx) return null;
-            const raw = await this.fetchRaw(key);
-            if (!raw || isStale()) return null;
-            try {
-              const copy = raw.slice(0);
-              const decoded = await new Promise((resolve, reject) => {
-                const maybePromise = ctx.decodeAudioData(copy, resolve, reject);
-                if (maybePromise && typeof maybePromise.then === 'function') {
-                  maybePromise.then(resolve, reject);
-                }
-              });
-              if (isStale()) return null;
-              this.decodedBuffers.set(key, decoded);
-              this.errorKeys.delete(key);
-              this.notifyChange();
-              return decoded;
-            } catch {
-              if (isStale()) return null;
-              this.errorKeys.add(key);
-              this.notifyChange();
-              return null;
-            } finally {
-              if (this.decodePromises.get(key) === promise) {
-                this.decodePromises.delete(key);
-              }
-            }
-          })();
-          this.decodePromises.set(key, promise);
-          return promise;
-        }
-
-        decodeAllInBackground(settings) {
-          if (this.muted) return;
-          this.idbReadyPromise.then(() => {
-            if (settings.appMode === MODE_SYNC) {
-              if (settings.useCustomBeepMp3 || this.hasCustom('beep')) this.decodeKey('beep');
-              if (settings.useCustomEndBeepMp3 || this.hasCustom('beepEnd')) this.decodeKey('beepEnd');
-              return;
-            }
-            // Сначала time.mp3, чтобы первый старт прозвучал мгновенно
-            this.decodeKey('time').then(() => {
-              ['tenSeconds', 'timeEnd', 'countdown', 'beep'].forEach((k) => {
-                this.decodeKey(k);
-              });
-            });
-          });
+        silence(source) {
+          source.onended = null;
+          try { source.stop(0); } catch {}
+          try { source.disconnect(); } catch {}
+          this.activeSources.delete(source);
         }
 
         playBuffer(buffer, onEnded) {
           if (this.muted) return null;
-          this.setPlaybackSession();
-          const ctx = this.ensureContext();
+          const ctx = this.wakeContext();
           if (!ctx || !buffer) return null;
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().catch(() => {});
-          }
           this.ensureLegacyUnmute();
           const src = ctx.createBufferSource();
           src.buffer = buffer;
           src.connect(ctx.destination);
-          this.activeSources.add(src);
-          src.onended = () => {
-            if (!this.activeSources.has(src)) return;
-            this.activeSources.delete(src);
-            try { src.disconnect(); } catch {}
-            if (onEnded) onEnded();
-          };
-          src.start(0);
+          this.track(src, onEnded).start(0);
           return src;
         }
 
-        playSynthBeep(durationSec = BEEP_DURATION_SEC, onEnded = null) {
+        playSynth(seconds, onEnded) {
           if (this.muted) return null;
-          this.setPlaybackSession();
-          const ctx = this.ensureContext();
+          const ctx = this.wakeContext();
           if (!ctx) return null;
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().catch(() => {});
-          }
           this.ensureLegacyUnmute();
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(BEEP_FREQ_HZ, now);
-
           gain.gain.setValueAtTime(0.0001, now);
           gain.gain.linearRampToValueAtTime(BEEP_VOLUME, now + 0.015);
-          gain.gain.setValueAtTime(BEEP_VOLUME, now + Math.max(0.02, durationSec - 0.02));
-          gain.gain.linearRampToValueAtTime(0.0001, now + durationSec);
-
+          gain.gain.setValueAtTime(BEEP_VOLUME, now + Math.max(0.02, seconds - 0.02));
+          gain.gain.linearRampToValueAtTime(0.0001, now + seconds);
           osc.connect(gain);
           gain.connect(ctx.destination);
-
-          this.activeSources.add(osc);
-          osc.onended = () => {
-            if (!this.activeSources.has(osc)) return;
-            this.activeSources.delete(osc);
-            try { osc.disconnect(); } catch {}
-            try { gain.disconnect(); } catch {}
-            if (onEnded) onEnded();
-          };
-          osc.start(now);
-          osc.stop(now + durationSec + 0.01);
+          this.track(osc, onEnded, gain).start(now);
+          osc.stop(now + seconds + 0.01);
           return osc;
         }
 
-        stopPreview() {
-          this.previewToken += 1;
-          if (!this.previewSource) return;
-          const src = this.previewSource;
-          this.previewSource = null;
-          this.activeSources.delete(src);
-          src.onended = null;
-          try { src.stop(0); } catch {}
-          try { src.disconnect(); } catch {}
+        // Обычное воспроизведение звука по ключу; isValid отменяет опоздавший звук
+        play(key, isValid = () => true) {
+          if (this.muted) return;
+          if (this.usesSynth(key)) {
+            this.playSynth(SOUNDS[key].synth.seconds);
+            return;
+          }
+          const ready = this.decodedBuffers.get(key);
+          if (ready) {
+            this.playBuffer(ready);
+            return;
+          }
+          const version = this.version(key);
+          this.decodeKey(key).then((buffer) => {
+            if (this.muted || version !== this.version(key) || !isValid()) return;
+            if (buffer) this.playBuffer(buffer);
+            else if (SOUNDS[key].synth) this.playSynth(SOUNDS[key].synth.seconds);
+          });
         }
 
-        async previewSlot(key, settings) {
+        // Финальный сигнал, окончания которого ждёт таймер.
+        // Возвращает { duration } — играет; { pending: true } — ещё декодируется; {} — не будет.
+        playFinal(key, onEnded) {
+          if (this.muted) return {};
+          const { synth } = SOUNDS[key];
+          const playBeepInstead = () =>
+            (this.playSynth(synth.seconds, onEnded) ? { duration: synth.seconds } : {});
+
+          if (this.usesSynth(key)) return playBeepInstead();
+          const ready = this.decodedBuffers.get(key);
+          if (ready) return this.playBuffer(ready, onEnded) ? { duration: ready.duration } : {};
+          if (this.missingKeys.has(key) || this.errorKeys.has(key)) return synth ? playBeepInstead() : {};
+          return { pending: true };
+        }
+
+        async previewSlot(key) {
           if (this.muted) return { ok: false, error: 'Звук выключен' };
           this.unlock();
-          this.stopPreview();
-          const token = this.previewToken;
+          if (this.previewSource) this.silence(this.previewSource);
+          this.previewSource = null;
+          const token = ++this.previewToken;
 
-          const hasCustom = this.hasCustom(key);
-          if (key === 'beep' && !hasCustom && !settings.useCustomBeepMp3) {
-            this.previewSource = this.playSynthBeep(BEEP_DURATION_SEC);
+          if (this.usesSynth(key)) {
+            this.previewSource = this.playSynth(SOUNDS[key].synth.seconds);
             return { ok: true };
           }
-          if (key === 'beepEnd' && !hasCustom && !settings.useCustomEndBeepMp3) {
-            this.previewSource = this.playSynthBeep(LONG_BEEP_DURATION_SEC);
-            return { ok: true };
-          }
-
-          const buf = await this.decodeKey(key);
+          const buffer = await this.decodeKey(key);
           if (this.muted || token !== this.previewToken) return { ok: true };
-          if (!buf) {
+          if (!buffer) {
             return {
               ok: false,
-              error: this.missingKeys.has(key)
-                ? 'Файл по умолчанию не найден'
-                : 'Ошибка декодирования файла',
+              error: this.missingKeys.has(key) ? 'Файл по умолчанию не найден' : 'Ошибка декодирования файла',
             };
           }
-          this.previewSource = this.playBuffer(buf, () => {
+          this.previewSource = this.playBuffer(buffer, () => {
             if (token === this.previewToken) this.previewSource = null;
           });
           return { ok: true };
         }
 
-        playKey(key, isStillValid) {
-          if (this.muted) return false;
-          const ready = this.decodedBuffers.get(key);
-          if (ready) {
-            if (isStillValid && !isStillValid()) return false;
-            this.playBuffer(ready);
-            return true;
-          }
-          const ver = this.getKeyVersion(key);
-          this.decodeKey(key).then((decoded) => {
-            if (this.muted || !decoded || ver !== this.getKeyVersion(key)) return;
-            if (isStillValid && !isStillValid()) return;
-            this.playBuffer(decoded);
-          });
-          return false;
-        }
-
-        playBeep(useCustom, isStillValid) {
-          if (this.muted) return;
-          const hasCustom = this.hasCustom('beep');
-          if (!useCustom && !hasCustom) {
-            this.playSynthBeep(BEEP_DURATION_SEC);
-            return;
-          }
-          const ready = this.decodedBuffers.get('beep');
-          if (ready) {
-            this.playBuffer(ready);
-            return;
-          }
-          const ver = this.getKeyVersion('beep');
-          this.decodeKey('beep').then((buf) => {
-            if (this.muted || ver !== this.getKeyVersion('beep')) return;
-            if (isStillValid && !isStillValid()) return;
-            if (buf) {
-              this.playBuffer(buf);
-            } else {
-              this.playSynthBeep(BEEP_DURATION_SEC);
-            }
-          });
-        }
-
-        playLongBeep(useCustom, isStillValid) {
-          if (this.muted) return;
-          const hasCustom = this.hasCustom('beepEnd');
-          if (!useCustom && !hasCustom) {
-            this.playSynthBeep(LONG_BEEP_DURATION_SEC);
-            return;
-          }
-          const ready = this.decodedBuffers.get('beepEnd');
-          if (ready) {
-            this.playBuffer(ready);
-            return;
-          }
-          const ver = this.getKeyVersion('beepEnd');
-          this.decodeKey('beepEnd').then((buf) => {
-            if (this.muted || ver !== this.getKeyVersion('beepEnd')) return;
-            if (isStillValid && !isStillValid()) return;
-            if (buf) {
-              this.playBuffer(buf);
-            } else {
-              this.playSynthBeep(LONG_BEEP_DURATION_SEC);
-            }
-          });
-        }
-
-        startLongBeep(useCustom, onEnded) {
-          const token = ++this.timeEndToken;
-          if (this.muted) {
-            return { started: false, pending: false, duration: null, token };
-          }
-          const hasCustom = this.hasCustom('beepEnd');
-          if (!useCustom && !hasCustom) {
-            const src = this.playSynthBeep(LONG_BEEP_DURATION_SEC, () => {
-              if (token === this.timeEndToken) onEnded(token);
-            });
-            return {
-              started: !!src,
-              pending: false,
-              duration: src ? LONG_BEEP_DURATION_SEC : null,
-              token,
-            };
-          }
-          const ready = this.decodedBuffers.get('beepEnd');
-          if (ready) {
-            const src = this.playBuffer(ready, () => {
-              if (token === this.timeEndToken) onEnded(token);
-            });
-            return {
-              started: !!src,
-              pending: false,
-              duration: src ? ready.duration : null,
-              token,
-            };
-          }
-          if (this.missingKeys.has('beepEnd') || this.errorKeys.has('beepEnd')) {
-            const src = this.playSynthBeep(LONG_BEEP_DURATION_SEC, () => {
-              if (token === this.timeEndToken) onEnded(token);
-            });
-            return {
-              started: !!src,
-              pending: false,
-              duration: src ? LONG_BEEP_DURATION_SEC : null,
-              token,
-            };
-          }
-          return { started: false, pending: true, duration: null, token };
-        }
-
-        startTimeEnd(onEnded) {
-          const token = ++this.timeEndToken;
-          if (this.muted) {
-            return { started: false, pending: false, duration: null, token };
-          }
-          const ready = this.decodedBuffers.get('timeEnd');
-          if (ready) {
-            const src = this.playBuffer(ready, () => {
-              if (token === this.timeEndToken) onEnded(token);
-            });
-            return {
-              started: !!src,
-              pending: false,
-              duration: src ? ready.duration : null,
-              token,
-            };
-          }
-          if (this.missingKeys.has('timeEnd') || this.errorKeys.has('timeEnd')) {
-            return { started: false, pending: false, duration: null, token };
-          }
-          return { started: false, pending: true, duration: null, token };
-        }
-
-        stopAll(keepLegacy = false) {
-          this.timeEndToken += 1;
+        stopAll(keepLegacy) {
           this.previewToken += 1;
           this.previewSource = null;
-          this.activeSources.forEach((src) => {
-            src.onended = null;
-            try { src.stop(0); } catch {}
-            try { src.disconnect(); } catch {}
-          });
-          this.activeSources.clear();
+          this.activeSources.forEach((source) => this.silence(source));
           if (!keepLegacy || this.muted) this.pauseLegacyUnmute();
-          if (!this.muted) this.resume();
+          this.resume();
         }
 
-        getStatusText(settings) {
-          const ctxState = this.ctx ? this.ctx.state : 'idle';
-          const session = navigator.audioSession ? (navigator.audioSession.type || 'auto') : 'no-AS';
-          const activeKeys = this.getActiveKeys(settings);
-          const rawCount = activeKeys.filter((k) => this.rawBuffers.has(k)).length;
-          const decCount = activeKeys.filter((k) => this.decodedBuffers.has(k)).length;
-          const miss = activeKeys.filter((k) => this.missingKeys.has(k));
-          const err = activeKeys.filter((k) => this.errorKeys.has(k));
+        // ---------- Тексты для интерфейса ----------
 
-          const parts = [];
-          if (this.muted) parts.push('ВЫКЛ');
-          parts.push(
-            settings.appMode === MODE_SYNC ? 'синхрон' : 'турнир',
-            ctxState,
-            session,
-            `raw ${rawCount}/${activeKeys.length}`,
-            `dec ${decCount}/${activeKeys.length}`
-          );
-          if (!this.idbAvailable) {
-            parts.push('idb:off');
-          } else if (this.customMeta.size > 0) {
-            parts.push(`своих:${this.customMeta.size}`);
-          }
-          if (miss.length) {
-            parts.push(`miss:${miss.join(',')}`);
-          }
-          if (err.length) {
-            parts.push(`err:${err.join(',')}`);
-          }
+        statusText() {
+          const keys = this.activeKeys();
+          const count = (collection) => `${keys.filter((k) => collection.has(k)).length}/${keys.length}`;
+          const parts = [
+            this.settings.appMode === MODE_SYNC ? 'синхрон' : 'турнир',
+            this.ctx ? this.ctx.state : 'idle',
+            navigator.audioSession ? navigator.audioSession.type || 'auto' : 'no-AS',
+            `raw ${count(this.rawBuffers)}`,
+            `dec ${count(this.decodedBuffers)}`,
+          ];
+          if (this.muted) parts.unshift('ВЫКЛ');
+          if (!this.idbAvailable) parts.push('idb:off');
+          else if (this.customMeta.size) parts.push(`своих:${this.customMeta.size}`);
+          const miss = keys.filter((k) => this.missingKeys.has(k));
+          const err = keys.filter((k) => this.errorKeys.has(k));
+          if (miss.length) parts.push(`miss:${miss.join(',')}`);
+          if (err.length) parts.push(`err:${err.join(',')}`);
           return `Звук: ${parts.join(' • ')}`;
         }
 
-        getWarningText(settings) {
+        warningText() {
           if (this.muted) return '';
+          const s = this.settings;
+          const isSync = s.appMode === MODE_SYNC;
           const parts = [];
 
-          if (settings.appMode === MODE_TOURNAMENT) {
-            const required = ['time'];
-            if (settings.play10Seconds || settings.play10SecondsDupletBlitz) {
-              required.push('tenSeconds');
-            }
-            if (settings.playTimeEnd) {
-              required.push('timeEnd');
-            }
-            if (settings.enableCountdown && settings.playCountdownSound) {
-              required.push('countdown');
-            }
-            const missing = required
-              .filter((k) => !this.hasCustom(k) && this.missingKeys.has(k))
-              .map((k) => FILE_LABELS[k]);
-            const failed = required
-              .filter((k) => this.errorKeys.has(k))
-              .map((k) => {
-                const meta = this.getCustomMeta(k);
-                return meta ? meta.name : FILE_LABELS[k];
-              });
-
+          if (!isSync) {
+            const required = [
+              'time',
+              (s.play10Seconds || s.play10SecondsDupletBlitz) && 'tenSeconds',
+              s.playTimeEnd && 'timeEnd',
+              s.enableCountdown && s.playCountdownSound && 'countdown',
+            ].filter(Boolean);
+            const missing = required.filter((k) => !this.customMeta.has(k) && this.missingKeys.has(k));
+            const failed = required.filter((k) => this.errorKeys.has(k));
             if (missing.length) {
-              parts.push(`В media/ не найдены: ${missing.join(', ')}`);
+              parts.push(`В media/ не найдены: ${missing.map((k) => SOUNDS[k].file).join(', ')}`);
             }
             if (failed.length) {
-              parts.push(`Ошибка декодирования: ${failed.join(', ')}`);
+              const names = failed.map((k) => (this.customMeta.get(k) || { name: SOUNDS[k].file }).name);
+              parts.push(`Ошибка декодирования: ${names.join(', ')}`);
             }
           }
 
-          if (this.hasCustom('beep') && this.errorKeys.has('beep')) {
-            parts.push(`«${this.getCustomMeta('beep').name}» не декодируется — встроенный короткий писк`);
-          } else if (
-            !this.hasCustom('beep') &&
-            settings.useCustomBeepMp3 &&
-            (this.missingKeys.has('beep') || this.errorKeys.has('beep'))
-          ) {
-            parts.push('media/beep.mp3 недоступен — встроенный короткий писк');
-          }
-
-          if (settings.appMode === MODE_SYNC) {
-            if (this.hasCustom('beepEnd') && this.errorKeys.has('beepEnd')) {
-              parts.push(`«${this.getCustomMeta('beepEnd').name}» не декодируется — встроенный длинный писк`);
-            } else if (
-              !this.hasCustom('beepEnd') &&
-              settings.useCustomEndBeepMp3 &&
-              (this.missingKeys.has('beepEnd') || this.errorKeys.has('beepEnd'))
-            ) {
-              parts.push('media/long-beep.mp3 недоступен — встроенный длинный писк');
+          (isSync ? ['beep', 'beepEnd'] : ['beep']).forEach((key) => {
+            const { file, synth } = SOUNDS[key];
+            const custom = this.customMeta.get(key);
+            if (custom) {
+              if (this.errorKeys.has(key)) {
+                parts.push(`«${custom.name}» не декодируется — встроенный ${synth.name}`);
+              }
+            } else if (s[synth.fileSetting] && (this.missingKeys.has(key) || this.errorKeys.has(key))) {
+              parts.push(`media/${file} недоступен — встроенный ${synth.name}`);
             }
-          }
+          });
+
           return parts.join(' • ');
         }
       }
 
-      const els = {
-        safeAreaProbe: document.getElementById('safeAreaProbe'),
-        menuBtn: document.getElementById('menuBtn'),
-        modeBadgeBtn: document.getElementById('modeBadgeBtn'),
-        muteBtn: document.getElementById('muteBtn'),
-        iconSoundOn: document.getElementById('iconSoundOn'),
-        iconSoundOff: document.getElementById('iconSoundOff'),
-        menuPanel: document.getElementById('menuPanel'),
-        modeOptTournament: document.getElementById('modeOptTournament'),
-        modeOptSync: document.getElementById('modeOptSync'),
-        soundSettingsTitle: document.getElementById('soundSettingsTitle'),
-        tournamentSettings: document.getElementById('tournamentSettings'),
-        syncSettings: document.getElementById('syncSettings'),
-        optTimeAtStart: document.getElementById('optTimeAtStart'),
-        optTimeNextSegment: document.getElementById('optTimeNextSegment'),
-        opt10SecMinute: document.getElementById('opt10SecMinute'),
-        opt10SecDupletBlitz: document.getElementById('opt10SecDupletBlitz'),
-        optTimeEnd: document.getElementById('optTimeEnd'),
-        optSyncBeepNextSegment: document.getElementById('optSyncBeepNextSegment'),
-        optSyncBeep10DupletBlitz: document.getElementById('optSyncBeep10DupletBlitz'),
-        optCountdown: document.getElementById('optCountdown'),
-        optCountdownSound: document.getElementById('optCountdownSound'),
-        optCountdownSoundWrap: document.getElementById('optCountdownSoundWrap'),
-        optCustomBeepWrap: document.getElementById('optCustomBeepWrap'),
-        optCustomBeep: document.getElementById('optCustomBeep'),
-        optCustomBeepLabel: document.getElementById('optCustomBeepLabel'),
-        optCustomBeepOverrideNote: document.getElementById('optCustomBeepOverrideNote'),
-        optCustomEndBeepWrap: document.getElementById('optCustomEndBeepWrap'),
-        optCustomEndBeepCheckWrap: document.getElementById('optCustomEndBeepCheckWrap'),
-        optCustomEndBeep: document.getElementById('optCustomEndBeep'),
-        optCustomEndBeepOverrideNote: document.getElementById('optCustomEndBeepOverrideNote'),
-        customFilesCount: document.getElementById('customFilesCount'),
-        customSoundSlots: document.getElementById('customSoundSlots'),
-        resetAllCustomBtn: document.getElementById('resetAllCustomBtn'),
-        optShowDebug: document.getElementById('optShowDebug'),
-        debugSection: document.getElementById('debugSection'),
-        testSoundBtn: document.getElementById('testSoundBtn'),
-        testEndBeepBtn: document.getElementById('testEndBeepBtn'),
-        refreshCacheBtn: document.getElementById('refreshCacheBtn'),
-        offlineStatus: document.getElementById('offlineStatus'),
-        versionInfo: document.getElementById('versionInfo'),
-        audioInfo: document.getElementById('audioInfo'),
-        screenInfo: document.getElementById('screenInfo'),
-        statusLabel: document.getElementById('statusLabel'),
-        timerLabel: document.getElementById('timerLabel'),
-        modeButtons: document.getElementById('modeButtons'),
-        activeButtons: document.getElementById('activeButtons'),
-        btnMinute: document.getElementById('btnMinute'),
-        btnDuplet: document.getElementById('btnDuplet'),
-        btnBlitz: document.getElementById('btnBlitz'),
-        btnPause: document.getElementById('btnPause'),
-        btnReset: document.getElementById('btnReset'),
-        hints: document.getElementById('hints'),
-        audioWarning: document.getElementById('audioWarning'),
-      };
+      // ================= Интерфейс =================
+
+      // Все элементы с id: els.menuBtn, els.timerLabel и т.д.
+      const els = {};
+      document.querySelectorAll('[id]').forEach((el) => { els[el.id] = el; });
+      const checkboxes = document.querySelectorAll('[data-setting]');
+      const modeSwitchButtons = document.querySelectorAll('[data-mode]');
+      const modeOnlyElements = document.querySelectorAll('[data-only]');
 
       const settings = loadSettings();
-      let state = STATE_IDLE;
-      let pausedFromState = STATE_IDLE;
-      let modeName = '';
-      let segments = [];
-      let segmentIndex = 0;
-      let tenSecondsTriggered = false;
-      let currentDuration = 60.0;
-      let preCountdownDuration = null;
-      let preCountdownToken = 0;
-      let phaseStartedAt = 0;
-      let pausedAt = 0;
-      let pausedTotal = 0;
-      let runToken = 0;
-      let tickId = null;
-      let wakeLock = null;
+      const audio = new AudioEngine(settings, () => render());
 
-      // Определение реального размера экрана и отступов под системные панели
-      let viewportTimers = [];
-
-      function readSafeInsets() {
-        if (!els.safeAreaProbe) return { top: 0, right: 0, bottom: 0, left: 0 };
-        const cs = getComputedStyle(els.safeAreaProbe);
-        return {
-          top: parseFloat(cs.paddingTop) || 0,
-          right: parseFloat(cs.paddingRight) || 0,
-          bottom: parseFloat(cs.paddingBottom) || 0,
-          left: parseFloat(cs.paddingLeft) || 0,
-        };
+      function setDisabled(el, disabled, wrapper = el) {
+        el.disabled = disabled;
+        wrapper.classList.toggle('is-disabled', disabled);
       }
 
-      function updateViewportMetrics() {
-        const vv = window.visualViewport;
-        const useVV = !!(vv && (!vv.scale || vv.scale < 1.05));
-
-        const hCandidates = [];
-        if (window.innerHeight > 100) hCandidates.push(window.innerHeight);
-        const clientH = document.documentElement.clientHeight;
-        if (clientH > 100) hCandidates.push(clientH);
-        if (useVV && vv.height > 100) hCandidates.push(vv.height);
-
-        const wCandidates = [];
-        if (window.innerWidth > 100) wCandidates.push(window.innerWidth);
-        const clientW = document.documentElement.clientWidth;
-        if (clientW > 100) wCandidates.push(clientW);
-        if (useVV && vv.width > 100) wCandidates.push(vv.width);
-
-        const h = Math.floor(hCandidates.length ? Math.min(...hCandidates) : window.innerHeight);
-        const w = Math.floor(wCandidates.length ? Math.min(...wCandidates) : window.innerWidth);
-        const offsetTop = useVV && vv.offsetTop > 0 ? Math.round(vv.offsetTop) : 0;
-
-        const safe = readSafeInsets();
-        const isPortrait = h >= w;
-        const isAndroid = /Android/i.test(navigator.userAgent);
-        const isStandalone =
-          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-          (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
-          window.navigator.standalone === true;
-
-        const screenH = window.screen ? window.screen.height : 0;
-        const screenW = window.screen ? window.screen.width : 0;
-        const screenDiffH = screenH >= h - 4 && screenH <= h * 1.6 ? Math.round(screenH - h) : null;
-        const screenDiffW = screenW >= w - 4 && screenW <= w * 1.6 ? Math.round(screenW - w) : null;
-
-        const baseBottom = h < 500 ? 12 : 20;
-        const padTop = Math.max(8, Math.round(safe.top));
-        let padRight = Math.max(12, Math.round(safe.right));
-        let padBottom = Math.max(baseBottom, Math.round(safe.bottom + 10));
-        let padLeft = Math.max(12, Math.round(safe.left));
-
-        // На Android в режиме PWA 3-кнопочная панель (~48px) часто перекрывает низ при safe-area = 0px
-        if (
-          isAndroid &&
-          isStandalone &&
-          isPortrait &&
-          screenDiffH !== null &&
-          screenDiffH < 68 &&
-          padBottom < 64
-        ) {
-          padBottom = 64;
-        }
-
-        // В горизонтальной ориентации на Android 3-кнопочная панель может быть сбоку
-        if (
-          isAndroid &&
-          isStandalone &&
-          !isPortrait &&
-          screenDiffW !== null &&
-          screenDiffW < 64 &&
-          safe.left < 24 &&
-          safe.right < 24
-        ) {
-          padLeft = Math.max(padLeft, 52);
-          padRight = Math.max(padRight, 52);
-        }
-
-        const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--app-top', `${offsetTop}px`);
-        rootStyle.setProperty('--app-height', `${h}px`);
-        rootStyle.setProperty('--pad-top', `${padTop}px`);
-        rootStyle.setProperty('--pad-right', `${padRight}px`);
-        rootStyle.setProperty('--pad-bottom', `${padBottom}px`);
-        rootStyle.setProperty('--pad-left', `${padLeft}px`);
-
-        if (els.screenInfo) {
-          const sH = screenH ? Math.round(screenH) : '?';
-          const modeTag = isStandalone ? 'PWA' : 'tab';
-          els.screenInfo.textContent =
-            `Экран: ${w}×${h} (s${sH}) • ${modeTag} • safe ${Math.round(safe.top)}/${Math.round(safe.bottom)} • низ ${padBottom}`;
-        }
+      function setOptionalText(el, text) {
+        el.textContent = text;
+        el.hidden = !text;
       }
 
-      function scheduleViewportUpdate() {
-        updateViewportMetrics();
-        viewportTimers.forEach((id) => clearTimeout(id));
-        viewportTimers = [
-          setTimeout(updateViewportMetrics, 150),
-          setTimeout(updateViewportMetrics, 500),
-        ];
-      }
+      // ---------- Строки выбора своих файлов ----------
 
-      window.addEventListener('resize', scheduleViewportUpdate);
-      window.addEventListener('orientationchange', scheduleViewportUpdate);
-      window.addEventListener('pageshow', scheduleViewportUpdate);
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', scheduleViewportUpdate);
-        window.visualViewport.addEventListener('scroll', scheduleViewportUpdate);
-      }
-      scheduleViewportUpdate();
-
-      const hasFinePointer = window.matchMedia
-        ? window.matchMedia('(hover: hover) and (pointer: fine)')
-        : null;
-
-      function updateHintsVisibility() {
-        const warningVisible = !els.audioWarning.hidden;
-        const kbVisible = !!(hasFinePointer && hasFinePointer.matches);
-        els.hints.hidden = !(warningVisible || kbVisible);
-      }
-
-      if (hasFinePointer && hasFinePointer.addEventListener) {
-        hasFinePointer.addEventListener('change', updateHintsVisibility);
-      }
-
-      // Состояние строк выбора своих файлов
       const slotRefs = new Map();
       const slotErrors = new Map();
-      let resetAllConfirmTimer = null;
-      let resetAllArmed = false;
+      let resetAllTimer = null; // не null — ждём второго нажатия
 
-      let audio = null;
+      function formatFileSize(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '';
+        if (bytes < 1024) return `${bytes} Б`;
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+      }
 
-      function setSlotError(key, msg) {
-        if (msg) {
-          slotErrors.set(key, msg);
-        } else {
-          slotErrors.delete(key);
-        }
-        syncCustomSoundSlotsUI();
+      function setSlotError(key, message) {
+        if (message) slotErrors.set(key, message);
+        else slotErrors.delete(key);
+        renderSlots();
+      }
+
+      // Выполняет операцию со звуком и показывает ошибку в строке этого звука
+      async function runSlotAction(key, action, fallbackError) {
+        setSlotError(key, '');
+        const res = await action();
+        if (!res.ok) setSlotError(key, res.error || fallbackError);
+        render();
       }
 
       function disarmResetAll() {
-        if (resetAllConfirmTimer !== null) {
-          clearTimeout(resetAllConfirmTimer);
-          resetAllConfirmTimer = null;
-        }
-        resetAllArmed = false;
+        clearTimeout(resetAllTimer);
+        resetAllTimer = null;
         els.resetAllCustomBtn.textContent = 'Сбросить все свои файлы';
       }
 
-      function buildCustomSoundSlots() {
-        SOUND_SLOTS.forEach((slot) => {
-          const card = document.createElement('div');
-          card.className = 'sound-slot';
+      function buildSlot(key) {
+        const { title, tag } = SOUNDS[key];
+        const card = document.createElement('div');
+        card.className = 'sound-slot';
+        card.innerHTML = `
+          <div class="sound-slot-head">
+            <span class="sound-slot-title">${title}</span>
+            <span class="sound-slot-tag">${tag}</span>
+          </div>
+          <div class="sound-slot-meta"></div>
+          <div class="sound-slot-err" hidden></div>
+          <div class="sound-slot-actions">
+            <label class="slot-btn">
+              <span>Выбрать</span>
+              <input type="file" accept="${AUDIO_FILE_ACCEPT}" class="file-input-hidden" />
+            </label>
+            <button type="button" class="slot-btn slot-btn-play" title="Прослушать" aria-label="Прослушать: ${title}">▶</button>
+            <button type="button" class="slot-btn slot-btn-danger" hidden>Сброс</button>
+          </div>`;
 
-          const head = document.createElement('div');
-          head.className = 'sound-slot-head';
+        const ref = {
+          card,
+          meta: card.querySelector('.sound-slot-meta'),
+          errEl: card.querySelector('.sound-slot-err'),
+          pickText: card.querySelector('label span'),
+          playBtn: card.querySelector('.slot-btn-play'),
+          resetBtn: card.querySelector('.slot-btn-danger'),
+        };
+        const pickLabel = card.querySelector('label');
+        const fileInput = card.querySelector('input');
 
-          const title = document.createElement('span');
-          title.className = 'sound-slot-title';
-          title.textContent = slot.title;
-
-          const tag = document.createElement('span');
-          tag.className = 'sound-slot-tag';
-          tag.textContent = slot.tag;
-
-          head.appendChild(title);
-          head.appendChild(tag);
-
-          const meta = document.createElement('div');
-          meta.className = 'sound-slot-meta';
-
-          const errEl = document.createElement('div');
-          errEl.className = 'sound-slot-err';
-          errEl.hidden = true;
-
-          const actions = document.createElement('div');
-          actions.className = 'sound-slot-actions';
-
-          const pickLabel = document.createElement('label');
-          pickLabel.className = 'slot-btn';
-
-          const pickText = document.createElement('span');
-          pickText.textContent = 'Выбрать';
-
-          const fileInput = document.createElement('input');
-          fileInput.type = 'file';
-          fileInput.accept = AUDIO_FILE_ACCEPT;
-          fileInput.className = 'file-input-hidden';
-          fileInput.addEventListener('change', async () => {
-            const file = fileInput.files && fileInput.files[0];
-            fileInput.value = '';
-            if (!file) return;
-            setSlotError(slot.key, '');
-            pickText.textContent = 'Сохранение…';
-            pickLabel.classList.add('is-disabled');
-            fileInput.disabled = true;
-
-            const res = await audio.saveCustomFile(slot.key, file);
-            fileInput.disabled = false;
-            pickLabel.classList.remove('is-disabled');
-            if (!res.ok) {
-              setSlotError(slot.key, res.error || 'Не удалось сохранить файл');
-            }
-            syncModeUI();
-            syncCustomSoundSlotsUI();
-          });
-
-          pickLabel.appendChild(pickText);
-          pickLabel.appendChild(fileInput);
-
-          const playBtn = document.createElement('button');
-          playBtn.type = 'button';
-          playBtn.className = 'slot-btn slot-btn-play';
-          playBtn.setAttribute('aria-label', `Прослушать: ${slot.title}`);
-          playBtn.title = 'Прослушать';
-          playBtn.textContent = '▶';
-          playBtn.addEventListener('click', async () => {
-            if (settings.muted) return;
-            setSlotError(slot.key, '');
-            const res = await audio.previewSlot(slot.key, settings);
-            if (!res.ok) {
-              setSlotError(slot.key, res.error || 'Ошибка воспроизведения');
-            }
-          });
-
-          const resetBtn = document.createElement('button');
-          resetBtn.type = 'button';
-          resetBtn.className = 'slot-btn slot-btn-danger';
-          resetBtn.textContent = 'Сброс';
-          resetBtn.hidden = true;
-          resetBtn.addEventListener('click', async () => {
-            setSlotError(slot.key, '');
-            const res = await audio.clearCustomFile(slot.key, settings);
-            if (!res.ok) {
-              setSlotError(slot.key, res.error || 'Не удалось сбросить файл');
-            }
-            disarmResetAll();
-            syncModeUI();
-            syncCustomSoundSlotsUI();
-          });
-
-          actions.appendChild(pickLabel);
-          actions.appendChild(playBtn);
-          actions.appendChild(resetBtn);
-
-          card.appendChild(head);
-          card.appendChild(meta);
-          card.appendChild(errEl);
-          card.appendChild(actions);
-          els.customSoundSlots.appendChild(card);
-
-          slotRefs.set(slot.key, {
-            slot,
-            card,
-            meta,
-            errEl,
-            pickText,
-            playBtn,
-            resetBtn,
-          });
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          fileInput.value = '';
+          if (!file) return;
+          await runSlotAction(key, async () => {
+            ref.pickText.textContent = 'Сохранение…';
+            setDisabled(fileInput, true, pickLabel);
+            const res = await audio.saveCustomFile(key, file);
+            setDisabled(fileInput, false, pickLabel);
+            return res;
+          }, 'Не удалось сохранить файл');
         });
 
-        els.resetAllCustomBtn.addEventListener('click', async () => {
-          if (!resetAllArmed) {
-            resetAllArmed = true;
-            els.resetAllCustomBtn.textContent = 'Точно сбросить все? Нажмите ещё раз';
-            resetAllConfirmTimer = setTimeout(disarmResetAll, 4000);
-            return;
-          }
+        ref.playBtn.addEventListener('click', () => {
+          if (settings.muted) return;
+          runSlotAction(key, () => audio.previewSlot(key), 'Ошибка воспроизведения');
+        });
+
+        ref.resetBtn.addEventListener('click', async () => {
+          await runSlotAction(key, () => audio.clearCustomFile(key), 'Не удалось сбросить файл');
           disarmResetAll();
-          slotErrors.clear();
-          const res = await audio.clearAllCustomFiles(settings);
-          if (!res.ok) {
-            setSlotError('beep', res.error || 'Не удалось очистить файлы');
-          }
-          syncModeUI();
-          syncCustomSoundSlotsUI();
         });
+
+        els.customSoundSlots.appendChild(card);
+        slotRefs.set(key, ref);
       }
 
-      function syncCustomSoundSlotsUI() {
-        if (!audio) return;
-        const count = audio.getCustomCount();
-        if (count > 0) {
-          els.customFilesCount.textContent = `${count}/${SOUND_SLOTS.length}`;
-          els.customFilesCount.hidden = false;
-          els.resetAllCustomBtn.hidden = false;
-        } else {
-          els.customFilesCount.hidden = true;
-          els.resetAllCustomBtn.hidden = true;
-          disarmResetAll();
-        }
+      function renderSlots() {
+        const count = audio.customMeta.size;
+        els.customFilesCount.textContent = `${count}/${slotRefs.size}`;
+        els.customFilesCount.hidden = !count;
+        els.resetAllCustomBtn.hidden = !count;
+        if (!count) disarmResetAll();
 
-        const muted = !!settings.muted;
         slotRefs.forEach((ref, key) => {
-          const custom = audio.getCustomMeta(key);
-          const err = slotErrors.get(key) || '';
+          const { file, synth } = SOUNDS[key];
+          const custom = audio.customMeta.get(key);
           ref.card.classList.toggle('is-custom', !!custom);
-          ref.meta.classList.toggle('is-custom', !!custom);
           if (custom) {
-            const sizeTxt = formatFileSize(custom.size);
-            ref.meta.textContent = sizeTxt
-              ? `Свой: ${custom.name} (${sizeTxt})`
-              : `Свой: ${custom.name}`;
-            ref.pickText.textContent = 'Заменить';
-            ref.resetBtn.hidden = false;
+            const size = formatFileSize(custom.size);
+            ref.meta.textContent = `Свой: ${custom.name}${size ? ` (${size})` : ''}`;
           } else {
-            ref.meta.textContent = `По умолчанию: ${ref.slot.defaultLabel(settings)}`;
-            ref.pickText.textContent = 'Выбрать';
-            ref.resetBtn.hidden = true;
+            const fallback = audio.usesSynth(key) ? synth.builtin : `media/${file}`;
+            ref.meta.textContent = `По умолчанию: ${fallback}`;
           }
-
-          ref.playBtn.disabled = muted;
-          ref.playBtn.classList.toggle('is-disabled', muted);
-
-          if (err) {
-            ref.errEl.textContent = err;
-            ref.errEl.hidden = false;
-          } else {
-            ref.errEl.textContent = '';
-            ref.errEl.hidden = true;
-          }
+          ref.pickText.textContent = custom ? 'Заменить' : 'Выбрать';
+          ref.resetBtn.hidden = !custom;
+          setDisabled(ref.playBtn, !!settings.muted);
+          setOptionalText(ref.errEl, slotErrors.get(key) || '');
         });
       }
 
-      function updateWarning() {
-        if (!audio) return;
-        const text = audio.getWarningText(settings);
-        if (text) {
-          els.audioWarning.textContent = text;
-          els.audioWarning.hidden = false;
-        } else {
-          els.audioWarning.textContent = '';
-          els.audioWarning.hidden = true;
-        }
-        updateHintsVisibility();
-      }
+      // ---------- Общая отрисовка настроек ----------
 
-      function updateAudioInfo() {
-        if (!audio || !els.audioInfo) return;
-        els.audioInfo.textContent = audio.getStatusText(settings);
-      }
-
-      function syncOverrideNotes() {
-        if (!audio) return;
+      // Приводит весь интерфейс (кроме таймера) в соответствие с настройками и звуком
+      function render() {
         const isSync = settings.appMode === MODE_SYNC;
-        const hasCustomBeep = audio.hasCustom('beep');
-        els.optCustomBeep.disabled = hasCustomBeep;
-        els.optCustomBeepWrap.classList.toggle('is-disabled', hasCustomBeep);
-        els.optCustomBeepOverrideNote.hidden = !hasCustomBeep;
-
-        const hasCustomEndBeep = audio.hasCustom('beepEnd');
-        els.optCustomEndBeep.disabled = hasCustomEndBeep;
-        els.optCustomEndBeepCheckWrap.classList.toggle('is-disabled', hasCustomEndBeep);
-        els.optCustomEndBeepOverrideNote.hidden = !(isSync && hasCustomEndBeep);
-      }
-
-      buildCustomSoundSlots();
-
-      audio = new AudioEngine(() => {
-        syncOverrideNotes();
-        syncCustomSoundSlotsUI();
-        updateWarning();
-        updateAudioInfo();
-      });
-      audio.setMuted(!!settings.muted);
-      audio.preloadForSettings(settings);
-
-      // Синхронизация режима, кнопки звука, отладки и чекбоксов с настройками
-      function syncMuteUI() {
         const muted = !!settings.muted;
-        const isSync = settings.appMode === MODE_SYNC;
 
-        els.muteBtn.classList.toggle('is-muted', muted);
-        els.muteBtn.setAttribute('aria-pressed', String(muted));
-        els.muteBtn.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
-        els.muteBtn.setAttribute('title', muted ? 'Звук выключен (M)' : 'Звук включён (M)');
-        els.iconSoundOn.hidden = muted;
-        els.iconSoundOff.hidden = !muted;
-
-        if (isSync) {
-          els.testSoundBtn.textContent = muted ? 'Короткий писк (звук выключен)' : 'Тест короткого писка';
-        } else {
-          els.testSoundBtn.textContent = muted ? 'Тест звука (звук выключен)' : 'Тест звука (писк)';
-        }
-        els.testSoundBtn.disabled = muted;
-        els.testSoundBtn.classList.toggle('is-disabled', muted);
-
-        els.testEndBeepBtn.textContent = muted ? 'Длинный писк (звук выключен)' : 'Тест длинного писка';
-        els.testEndBeepBtn.disabled = muted;
-        els.testEndBeepBtn.classList.toggle('is-disabled', muted);
-
-        syncCustomSoundSlotsUI();
-        updateWarning();
-        updateAudioInfo();
-      }
-
-      function syncModeUI() {
-        const isSync = settings.appMode === MODE_SYNC;
-
-        els.modeOptTournament.classList.toggle('is-active', !isSync);
-        els.modeOptTournament.setAttribute('aria-pressed', String(!isSync));
-        els.modeOptSync.classList.toggle('is-active', isSync);
-        els.modeOptSync.setAttribute('aria-pressed', String(isSync));
-
+        // Режим
+        modeSwitchButtons.forEach((btn) => {
+          const active = btn.dataset.mode === settings.appMode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        modeOnlyElements.forEach((el) => { el.hidden = el.dataset.only !== settings.appMode; });
         els.modeBadgeBtn.textContent = isSync ? 'Синхрон' : 'Турнир';
         els.modeBadgeBtn.classList.toggle('is-sync', isSync);
-
-        els.soundSettingsTitle.textContent = isSync
-          ? 'Настройки звука (Синхрон)'
-          : 'Настройки звука (Турнир)';
-
-        els.tournamentSettings.hidden = isSync;
-        els.syncSettings.hidden = !isSync;
-        els.optCountdownSoundWrap.hidden = isSync;
-        els.optCustomEndBeepWrap.hidden = !isSync;
-        els.testEndBeepBtn.hidden = !isSync;
+        els.soundSettingsTitle.textContent = `Настройки звука (${isSync ? 'Синхрон' : 'Турнир'})`;
         els.optCustomBeepLabel.textContent = isSync
           ? 'Свой media/beep.mp3 вместо короткого писка'
           : 'Свой media/beep.mp3 вместо писка';
 
-        syncOverrideNotes();
-        syncCountdownSoundUI();
-        syncMuteUI();
-      }
+        // Чекбоксы
+        checkboxes.forEach((box) => { box.checked = !!settings[box.dataset.setting]; });
+        setDisabled(els.optCountdownSound, !settings.enableCountdown, els.optCountdownSound.parentElement);
+        [
+          [els.optCustomBeep, 'beep', els.optCustomBeepOverrideNote],
+          [els.optCustomEndBeep, 'beepEnd', els.optCustomEndBeepOverrideNote],
+        ].forEach(([box, key, note]) => {
+          const overridden = audio.customMeta.has(key);
+          setDisabled(box, overridden, box.parentElement);
+          note.hidden = !overridden;
+        });
 
-      function setAppMode(mode) {
-        if (mode !== MODE_TOURNAMENT && mode !== MODE_SYNC) return;
-        if (settings.appMode === mode) return;
-        settings.appMode = mode;
-        saveSettings(settings);
-        audio.preloadForSettings(settings);
-        syncModeUI();
-      }
+        // Кнопка звука и тесты
+        els.muteBtn.classList.toggle('is-muted', muted);
+        els.muteBtn.setAttribute('aria-pressed', String(muted));
+        els.muteBtn.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+        els.muteBtn.title = muted ? 'Звук выключен (M)' : 'Звук включён (M)';
+        els.iconSoundOn.toggleAttribute('hidden', muted); // у SVG нет свойства hidden
+        els.iconSoundOff.toggleAttribute('hidden', !muted);
 
-      function setMuted(muted) {
-        settings.muted = !!muted;
-        saveSettings(settings);
-        audio.setMuted(settings.muted);
-        if (settings.muted) {
-          if (state === STATE_PRE_COUNTDOWN) {
-            afterTimeEnd();
-          }
+        const off = ' (звук выключен)';
+        if (isSync) {
+          els.testSoundBtn.textContent = muted ? `Короткий писк${off}` : 'Тест короткого писка';
         } else {
-          audio.unlock();
-          audio.decodeAllInBackground(settings);
+          els.testSoundBtn.textContent = muted ? `Тест звука${off}` : 'Тест звука (писк)';
         }
-        syncMuteUI();
+        els.testEndBeepBtn.textContent = muted ? `Длинный писк${off}` : 'Тест длинного писка';
+        setDisabled(els.testSoundBtn, muted);
+        setDisabled(els.testEndBeepBtn, muted);
+
+        renderSlots();
+
+        setOptionalText(els.audioWarning, audio.warningText());
+        updateHintsVisibility();
+
+        els.debugSection.hidden = !settings.showDebug;
+        els.audioInfo.textContent = audio.statusText();
       }
 
-      function syncCountdownSoundUI() {
-        const enabled = !!settings.enableCountdown;
-        els.optCountdownSound.disabled = !enabled;
-        els.optCountdownSoundWrap.classList.toggle('is-disabled', !enabled);
-      }
+      // ---------- Размер экрана и отступы под системные панели ----------
 
-      function syncDebugUI() {
-        const show = !!settings.showDebug;
-        els.debugSection.hidden = !show;
-        if (show) {
-          updateViewportMetrics();
-          updateAudioInfo();
-        }
-      }
+      function updateViewportMetrics() {
+        const vv = window.visualViewport;
+        const useVV = !!(vv && (!vv.scale || vv.scale < 1.05));
+        const root = document.documentElement;
+        const smallest = (values, fallback) => {
+          const valid = values.filter((v) => v > 100);
+          return Math.floor(valid.length ? Math.min(...valid) : fallback);
+        };
+        const h = smallest([window.innerHeight, root.clientHeight, useVV ? vv.height : 0], window.innerHeight);
+        const w = smallest([window.innerWidth, root.clientWidth, useVV ? vv.width : 0], window.innerWidth);
+        const offsetTop = useVV && vv.offsetTop > 0 ? Math.round(vv.offsetTop) : 0;
 
-      function syncSettingsUI() {
-        els.optTimeAtStart.checked = !!settings.playTimeAtStart;
-        els.optTimeNextSegment.checked = !!settings.playTimeOnNextSegment;
-        els.opt10SecMinute.checked = !!settings.play10Seconds;
-        els.opt10SecDupletBlitz.checked = !!settings.play10SecondsDupletBlitz;
-        els.optTimeEnd.checked = !!settings.playTimeEnd;
-        els.optSyncBeepNextSegment.checked = !!settings.syncBeepOnNextSegment;
-        els.optSyncBeep10DupletBlitz.checked = !!settings.syncBeep10SecDupletBlitz;
-        els.optCountdown.checked = !!settings.enableCountdown;
-        els.optCountdownSound.checked = !!settings.playCountdownSound;
-        els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
-        els.optCustomEndBeep.checked = !!settings.useCustomEndBeepMp3;
-        els.optShowDebug.checked = !!settings.showDebug;
-        syncDebugUI();
-        syncModeUI();
-      }
+        const cs = getComputedStyle(els.safeAreaProbe);
+        const [safeTop, safeRight, safeBottom, safeLeft] =
+          ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].map((p) => parseFloat(cs[p]) || 0);
 
-      els.modeOptTournament.addEventListener('click', () => {
-        setAppMode(MODE_TOURNAMENT);
-      });
-      els.modeOptSync.addEventListener('click', () => {
-        setAppMode(MODE_SYNC);
-      });
+        const isStandalone =
+          window.navigator.standalone === true ||
+          ['standalone', 'fullscreen'].some(
+            (m) => window.matchMedia && window.matchMedia(`(display-mode: ${m})`).matches
+          );
 
-      [
-        [els.optTimeAtStart, 'playTimeAtStart'],
-        [els.optTimeNextSegment, 'playTimeOnNextSegment'],
-        [els.opt10SecMinute, 'play10Seconds'],
-        [els.opt10SecDupletBlitz, 'play10SecondsDupletBlitz'],
-        [els.optTimeEnd, 'playTimeEnd'],
-        [els.optSyncBeepNextSegment, 'syncBeepOnNextSegment'],
-        [els.optSyncBeep10DupletBlitz, 'syncBeep10SecDupletBlitz'],
-        [els.optCountdown, 'enableCountdown'],
-        [els.optCountdownSound, 'playCountdownSound'],
-        [els.optCustomBeep, 'useCustomBeepMp3'],
-        [els.optCustomEndBeep, 'useCustomEndBeepMp3'],
-        [els.optShowDebug, 'showDebug'],
-      ].forEach(([checkbox, key]) => {
-        checkbox.addEventListener('change', () => {
-          settings[key] = checkbox.checked;
-          saveSettings(settings);
-          if (key === 'useCustomBeepMp3' || key === 'useCustomEndBeepMp3') {
-            audio.preloadForSettings(settings);
+        const padTop = Math.max(8, Math.round(safeTop));
+        let padRight = Math.max(12, Math.round(safeRight));
+        let padBottom = Math.max(h < 500 ? 12 : 20, Math.round(safeBottom + 10));
+        let padLeft = Math.max(12, Math.round(safeLeft));
+
+        const screenH = window.screen ? window.screen.height : 0;
+        const screenW = window.screen ? window.screen.width : 0;
+
+        // На Android в режиме PWA 3-кнопочная панель (~48px) часто перекрывает край при safe-area = 0px
+        if (isStandalone && /Android/i.test(navigator.userAgent)) {
+          // разница между экраном и окном; Infinity, если значения неправдоподобны
+          const gap = (screen, view) =>
+            (screen >= view - 4 && screen <= view * 1.6 ? Math.round(screen - view) : Infinity);
+          if (h >= w) {
+            if (gap(screenH, h) < 68) padBottom = Math.max(padBottom, 64);
+          } else if (gap(screenW, w) < 64 && safeLeft < 24 && safeRight < 24) {
+            // в горизонтальной ориентации панель может быть сбоку
+            padLeft = Math.max(padLeft, 52);
+            padRight = Math.max(padRight, 52);
           }
-          syncCountdownSoundUI();
-          syncModeUI();
-          syncDebugUI();
-        });
-      });
+        }
 
-      syncSettingsUI();
+        const vars = {
+          '--app-top': offsetTop,
+          '--app-height': h,
+          '--pad-top': padTop,
+          '--pad-right': padRight,
+          '--pad-bottom': padBottom,
+          '--pad-left': padLeft,
+        };
+        Object.keys(vars).forEach((name) => root.style.setProperty(name, `${vars[name]}px`));
 
-      // Отображение версии из sw.js / кэша
-      function formatVersion(cacheName) {
-        if (!cacheName) return '—';
-        return cacheName.replace(/^chgk-timer-/, '');
+        els.screenInfo.textContent =
+          `Экран: ${w}×${h} (s${screenH ? Math.round(screenH) : '?'}) • ${isStandalone ? 'PWA' : 'tab'}` +
+          ` • safe ${Math.round(safeTop)}/${Math.round(safeBottom)} • низ ${padBottom}`;
       }
 
-      function askSwVersion(controller) {
-        return new Promise((resolve) => {
-          if (!controller) {
-            resolve(null);
-            return;
-          }
-          let settled = false;
-          const finish = (val) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            resolve(val);
-          };
-          const timer = setTimeout(() => finish(null), 400);
-          try {
-            const channel = new MessageChannel();
-            channel.port1.onmessage = (event) => {
-              const name = event.data && event.data.cacheName;
-              finish(typeof name === 'string' ? name : null);
-            };
-            controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
-          } catch {
-            finish(null);
-          }
-        });
+      let viewportTimers = [];
+
+      function scheduleViewportUpdate() {
+        updateViewportMetrics();
+        viewportTimers.forEach(clearTimeout);
+        viewportTimers = [150, 500].map((ms) => setTimeout(updateViewportMetrics, ms));
       }
 
-      async function readVersionFromCaches() {
-        if (!('caches' in window)) return null;
-        try {
-          const keys = await caches.keys();
-          const matched = keys.filter((k) => k.startsWith('chgk-timer-'));
-          return matched.length ? matched : null;
-        } catch {
-          return null;
-        }
+      const finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+
+      function updateHintsVisibility() {
+        els.hints.hidden = els.audioWarning.hidden && !(finePointer && finePointer.matches);
       }
 
-      async function updateVersionInfo() {
-        if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
-          els.versionInfo.textContent = 'Версия: локально (без кэша)';
-          return;
-        }
-        const activeName = await askSwVersion(navigator.serviceWorker.controller);
-        if (activeName) {
-          els.versionInfo.textContent = `Версия: ${formatVersion(activeName)}`;
-          return;
-        }
-        const cacheNames = await readVersionFromCaches();
-        if (cacheNames) {
-          els.versionInfo.textContent = `Версия: ${cacheNames.map(formatVersion).join(', ')}`;
-          return;
-        }
-        els.versionInfo.textContent = 'Версия: не закэширована';
-      }
+      // ================= Wake Lock (чтобы экран не гас во время вопроса) =================
 
-      // Wake Lock (чтобы экран не гас во время вопроса)
+      let wakeLock = null;
+
       async function requestWakeLock() {
-        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-        if (wakeLock) return;
+        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || wakeLock) return;
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => {
-            wakeLock = null;
-          });
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
         } catch {
           wakeLock = null;
         }
@@ -2545,58 +1693,78 @@
 
       function releaseWakeLock() {
         if (!wakeLock) return;
-        const lock = wakeLock;
+        wakeLock.release().catch(noop);
         wakeLock = null;
-        lock.release().catch(() => {});
       }
+
+      // ================= Таймер =================
+
+      let state = STATE_IDLE;
+      let pausedFromState = STATE_IDLE;
+      let modeName = '';
+      let segments = [];
+      let segmentIndex = 0;
+      let tenSecondsTriggered = false;
+      let duration = 60; // длительность текущей фазы, с
+      let phaseStartedAt = 0; // сдвигается вперёд на время пауз
+      let pausedAt = 0;
+      let runToken = 0; // меняется при старте и сбросе: отменяет всё отложенное
+      let tickId = null;
+
+      const isRunning = () =>
+        state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN;
+
+      // Проверка «мы всё ещё в той же фазе того же запуска» для отложенных звуков
+      function stillIn(expectedState) {
+        const token = runToken;
+        return () => runToken === token && state === expectedState;
+      }
+
+      const remainingSec = () => duration - Math.max(0, (Date.now() - phaseStartedAt) / 1000);
 
       // Визуальный пульс на отметке 10 секунд
-      function clearTenSecPulse() {
+      function clearPulse() {
         els.timerLabel.classList.remove('pulse-10');
       }
 
-      function triggerTenSecPulse() {
-        els.timerLabel.classList.remove('pulse-10');
-        void els.timerLabel.offsetWidth;
+      function triggerPulse() {
+        clearPulse();
+        void els.timerLabel.offsetWidth; // перезапуск CSS-анимации
         els.timerLabel.classList.add('pulse-10');
       }
 
-      els.timerLabel.addEventListener('animationend', (e) => {
-        if (e.animationName === 'tenSecPulse') {
-          clearTenSecPulse();
-        }
-      });
-
       function setTimerDisplay(text, colorClass) {
-        if (els.timerLabel.textContent !== text) {
-          els.timerLabel.textContent = text;
-        }
+        if (els.timerLabel.textContent !== text) els.timerLabel.textContent = text;
         els.timerLabel.classList.remove(...TIMER_STATE_CLASSES);
-        if (colorClass) {
-          els.timerLabel.classList.add(colorClass);
+        if (colorClass) els.timerLabel.classList.add(colorClass);
+      }
+
+      // pauseText задан — идёт запуск (Пауза/Сброс), не задан — выбор режима
+      function showControls(pauseText) {
+        if (pauseText) els.btnPause.textContent = pauseText;
+        els.modeButtons.hidden = !!pauseText;
+        els.activeButtons.hidden = !pauseText;
+      }
+
+      function renderPhase(remaining) {
+        const seconds = String(Math.ceil(Math.max(0, remaining)));
+        if (state === STATE_SEGMENT) {
+          els.statusLabel.textContent = segments.length === 1
+            ? modeName
+            : `${modeName} — вопрос ${segmentIndex + 1}/${segments.length}`;
+          setTimerDisplay(seconds, 'state-run');
+        } else if (state === STATE_PRE_COUNTDOWN) {
+          els.statusLabel.textContent = 'Время!';
+          setTimerDisplay('0', 'state-countdown');
+        } else if (state === STATE_COUNTDOWN) {
+          els.statusLabel.textContent = 'Обратный отсчёт';
+          setTimerDisplay(seconds, 'state-countdown');
         }
-      }
-
-      function showModeControls() {
-        els.modeButtons.hidden = false;
-        els.activeButtons.hidden = true;
-      }
-
-      function showActiveControls(pauseText) {
-        els.btnPause.textContent = pauseText;
-        els.modeButtons.hidden = true;
-        els.activeButtons.hidden = false;
-      }
-
-      function elapsedSec(nowMs) {
-        return Math.max(0, (nowMs - phaseStartedAt - pausedTotal) / 1000);
       }
 
       function stopTick() {
-        if (tickId !== null) {
-          clearInterval(tickId);
-          tickId = null;
-        }
+        clearInterval(tickId);
+        tickId = null;
       }
 
       function startTick() {
@@ -2604,255 +1772,138 @@
         tickId = setInterval(tick, TICK_MS);
       }
 
-      function enterPreCountdown(token, duration) {
-        state = STATE_PRE_COUNTDOWN;
-        preCountdownToken = token;
-        preCountdownDuration = duration;
+      function beginPhase(phase, seconds) {
+        state = phase;
+        duration = seconds;
         phaseStartedAt = Date.now();
-        pausedTotal = 0;
-        updatePhaseVisuals(0);
-        showActiveControls('Пауза');
+        renderPhase(seconds);
+        showControls('Пауза');
         startTick();
-      }
-
-      function updatePhaseVisuals(remaining) {
-        if (state === STATE_SEGMENT) {
-          if (segments.length === 1) {
-            els.statusLabel.textContent = modeName;
-          } else {
-            els.statusLabel.textContent = `${modeName} — вопрос ${segmentIndex + 1}/${segments.length}`;
-          }
-          setTimerDisplay(String(Math.ceil(Math.max(0, remaining))), 'state-run');
-        } else if (state === STATE_PRE_COUNTDOWN) {
-          els.statusLabel.textContent = 'Время!';
-          setTimerDisplay('0', 'state-countdown');
-        } else if (state === STATE_COUNTDOWN) {
-          els.statusLabel.textContent = 'Обратный отсчёт';
-          setTimerDisplay(String(Math.ceil(Math.max(0, remaining))), 'state-countdown');
-        }
       }
 
       function startMode(name, segs) {
         audio.unlock();
-        audio.decodeAllInBackground(settings);
+        audio.decodeAllInBackground();
         runToken += 1;
-        stopTick();
         audio.stopAll(true);
         requestWakeLock();
-
         modeName = name;
         segments = segs;
         segmentIndex = 0;
-        preCountdownDuration = null;
         startSegment(true);
       }
 
-      function startSegment(isFirstSegment) {
-        const myToken = runToken;
-        clearTenSecPulse();
-        currentDuration = segments[segmentIndex];
+      function startSegment(isFirst) {
+        clearPulse();
         tenSecondsTriggered = false;
-        state = STATE_SEGMENT;
-        phaseStartedAt = Date.now();
-        pausedTotal = 0;
+        beginPhase(STATE_SEGMENT, segments[segmentIndex]);
 
-        const isValid = () => runToken === myToken && state === STATE_SEGMENT;
         if (settings.appMode === MODE_SYNC) {
-          if (isFirstSegment || settings.syncBeepOnNextSegment) {
-            audio.playBeep(settings.useCustomBeepMp3, isValid);
-          }
-        } else {
-          const shouldPlayTime = isFirstSegment
-            ? settings.playTimeAtStart
-            : settings.playTimeOnNextSegment;
-          if (shouldPlayTime) {
-            audio.playKey('time', isValid);
-          }
-        }
-
-        updatePhaseVisuals(currentDuration);
-        showActiveControls('Пауза');
-        startTick();
-      }
-
-      function afterTimeEnd() {
-        if (settings.enableCountdown) {
-          startCountdown();
-        } else {
-          finishAll();
+          if (isFirst || settings.syncBeepOnNextSegment) audio.play('beep', stillIn(STATE_SEGMENT));
+        } else if (isFirst ? settings.playTimeAtStart : settings.playTimeOnNextSegment) {
+          audio.play('time', stillIn(STATE_SEGMENT));
         }
       }
 
-      function startCountdown() {
-        const myToken = runToken;
-        clearTenSecPulse();
-        state = STATE_COUNTDOWN;
-        currentDuration = COUNTDOWN_SECONDS;
-        phaseStartedAt = Date.now();
-        pausedTotal = 0;
-
-        if (settings.appMode === MODE_TOURNAMENT && settings.playCountdownSound) {
-          audio.playKey('countdown', () => runToken === myToken && state === STATE_COUNTDOWN);
-        }
-        updatePhaseVisuals(currentDuration);
-        showActiveControls('Пауза');
-        startTick();
+      function playTenSecondsSignal() {
+        const isSync = settings.appMode === MODE_SYNC;
+        let enabled;
+        if (segments.length === 1) enabled = isSync || settings.play10Seconds;
+        else enabled = isSync ? settings.syncBeep10SecDupletBlitz : settings.play10SecondsDupletBlitz;
+        if (enabled) audio.play(isSync ? 'beep' : 'tenSeconds', stillIn(STATE_SEGMENT));
       }
 
       function finishSegment() {
-        const myToken = runToken;
         stopTick();
-        clearTenSecPulse();
+        clearPulse();
 
         if (segmentIndex + 1 < segments.length) {
           state = STATE_BETWEEN;
-          audio.playBeep(
-            settings.useCustomBeepMp3,
-            () => runToken === myToken && state === STATE_BETWEEN
-          );
+          audio.play('beep', stillIn(STATE_BETWEEN));
           setTimerDisplay('0', 'state-wait');
           els.statusLabel.textContent = `${modeName}: читайте вопрос ${segmentIndex + 2}`;
-          showActiveControls('Продолжить');
+          showControls('Продолжить');
           return;
         }
 
-        if (settings.appMode === MODE_SYNC) {
-          if (!settings.muted) {
-            const onEndBeepDone = (token) => {
-              if (runToken === myToken && state === STATE_PRE_COUNTDOWN && token === preCountdownToken) {
-                afterTimeEnd();
-              }
-            };
-            const res = audio.startLongBeep(settings.useCustomEndBeepMp3, onEndBeepDone);
-            if (res.started) {
-              enterPreCountdown(res.token, res.duration);
-              return;
-            }
-            if (res.pending) {
-              enterPreCountdown(res.token, PRE_COUNTDOWN_FALLBACK_SEC);
-              audio.decodeKey('beepEnd').then((buf) => {
-                if (runToken !== myToken || state !== STATE_PRE_COUNTDOWN) return;
-                if (settings.muted) {
-                  afterTimeEnd();
-                  return;
-                }
-                const r2 = audio.startLongBeep(!!buf, onEndBeepDone);
-                if (r2.started) {
-                  preCountdownToken = r2.token;
-                  preCountdownDuration = r2.duration;
-                  phaseStartedAt = Date.now();
-                  pausedTotal = 0;
-                } else {
-                  afterTimeEnd();
-                }
-              });
-              return;
-            }
-          }
+        if (settings.appMode === MODE_SYNC) startFinalSignal('beepEnd');
+        else if (settings.playTimeEnd) startFinalSignal('timeEnd');
+        else afterTimeEnd();
+      }
+
+      // Длинный писк / time_end.mp3: ждём окончания и переходим к отсчёту
+      function startFinalSignal(key) {
+        const sameRun = stillIn(STATE_PRE_COUNTDOWN);
+        const onEnded = () => { if (sameRun()) afterTimeEnd(); };
+        const res = audio.playFinal(key, onEnded);
+
+        if (res.duration !== undefined) {
+          beginPhase(STATE_PRE_COUNTDOWN, res.duration);
+          return;
+        }
+        if (!res.pending) {
           afterTimeEnd();
           return;
         }
+        // Файл ещё не декодирован: ждём и не обрываем переход
+        beginPhase(STATE_PRE_COUNTDOWN, PRE_COUNTDOWN_FALLBACK_SEC);
+        audio.decodeKey(key).then(() => {
+          if (!sameRun()) return;
+          const retry = audio.playFinal(key, onEnded);
+          if (retry.duration === undefined) {
+            afterTimeEnd();
+            return;
+          }
+          duration = retry.duration;
+          phaseStartedAt = Date.now();
+        });
+      }
 
-        if (!settings.muted && settings.playTimeEnd) {
-          const onTimeEndDone = (token) => {
-            if (runToken === myToken && state === STATE_PRE_COUNTDOWN && token === preCountdownToken) {
-              afterTimeEnd();
-            }
-          };
-          const res = audio.startTimeEnd(onTimeEndDone);
-          if (res.started) {
-            enterPreCountdown(res.token, res.duration);
-            return;
-          }
-          if (res.pending) {
-            // Если time_end.mp3 ещё не догрузился, ждём декодирования и не обрываем переход
-            enterPreCountdown(res.token, PRE_COUNTDOWN_FALLBACK_SEC);
-            audio.decodeKey('timeEnd').then((buf) => {
-              if (runToken !== myToken || state !== STATE_PRE_COUNTDOWN) return;
-              if (settings.muted || !buf) {
-                afterTimeEnd();
-                return;
-              }
-              const r2 = audio.startTimeEnd(onTimeEndDone);
-              if (r2.started) {
-                preCountdownToken = r2.token;
-                preCountdownDuration = r2.duration;
-                phaseStartedAt = Date.now();
-                pausedTotal = 0;
-              } else {
-                afterTimeEnd();
-              }
-            });
-            return;
-          }
+      function afterTimeEnd() {
+        if (!settings.enableCountdown) {
+          finishAll();
+          return;
         }
-
-        afterTimeEnd();
+        clearPulse();
+        beginPhase(STATE_COUNTDOWN, COUNTDOWN_SECONDS);
+        if (settings.appMode === MODE_TOURNAMENT && settings.playCountdownSound) {
+          audio.play('countdown', stillIn(STATE_COUNTDOWN));
+        }
       }
 
       function finishAll() {
-        // Финальный звук уже прозвучал по окончании минуты; countdown.mp3 и хвост time_end.mp3 не обрываем
+        // Звуки не останавливаем: хвост countdown.mp3 и time_end.mp3 не обрываем
         state = STATE_DONE;
         stopTick();
-        clearTenSecPulse();
+        clearPulse();
         releaseWakeLock();
         setTimerDisplay('0', 'state-done');
         els.statusLabel.textContent = 'Время вышло!';
-        showModeControls();
+        showControls();
       }
 
       function tick() {
-        const now = Date.now();
+        const remaining = remainingSec();
         if (state === STATE_SEGMENT) {
-          const elapsed = elapsedSec(now);
-          const remaining = currentDuration - elapsed;
           if (remaining <= 0) {
             finishSegment();
             return;
           }
-          updatePhaseVisuals(remaining);
+          renderPhase(remaining);
           const isLastSegment = segmentIndex + 1 === segments.length;
-          if (
-            isLastSegment &&
-            !tenSecondsTriggered &&
-            currentDuration > TEN_SECONDS_MARK &&
-            remaining <= TEN_SECONDS_MARK
-          ) {
+          if (isLastSegment && !tenSecondsTriggered &&
+              duration > TEN_SECONDS_MARK && remaining <= TEN_SECONDS_MARK) {
             tenSecondsTriggered = true;
-            triggerTenSecPulse();
-            const myToken = runToken;
-            const isValid = () => runToken === myToken && state === STATE_SEGMENT;
-            if (settings.appMode === MODE_SYNC) {
-              const shouldBeep10 =
-                segments.length === 1 || settings.syncBeep10SecDupletBlitz;
-              if (shouldBeep10) {
-                audio.playBeep(settings.useCustomBeepMp3, isValid);
-              }
-            } else {
-              const shouldPlay10 =
-                segments.length === 1
-                  ? settings.play10Seconds
-                  : settings.play10SecondsDupletBlitz;
-              if (shouldPlay10) {
-                audio.playKey('tenSeconds', isValid);
-              }
-            }
+            triggerPulse();
+            playTenSecondsSignal();
           }
         } else if (state === STATE_PRE_COUNTDOWN) {
-          const elapsed = elapsedSec(now);
-          const maxWait = preCountdownDuration !== null
-            ? Math.min(PRE_COUNTDOWN_MAX_SEC, preCountdownDuration + 0.6)
-            : PRE_COUNTDOWN_FALLBACK_SEC;
-          if (elapsed >= maxWait) {
-            afterTimeEnd();
-          }
+          // Страховка на случай, если событие окончания звука не придёт
+          const maxWait = Math.min(PRE_COUNTDOWN_MAX_SEC, duration + 0.6);
+          if (duration - remaining >= maxWait) afterTimeEnd();
         } else if (state === STATE_COUNTDOWN) {
-          const remaining = currentDuration - elapsedSec(now);
-          if (remaining <= 0) {
-            finishAll();
-            return;
-          }
-          updatePhaseVisuals(remaining);
+          if (remaining <= 0) finishAll();
+          else renderPhase(remaining);
         }
       }
 
@@ -2861,11 +1912,11 @@
         state = STATE_PAUSED;
         pausedAt = Date.now();
         stopTick();
-        clearTenSecPulse();
+        clearPulse();
         audio.suspend();
         els.statusLabel.textContent = 'Пауза';
         setTimerDisplay(els.timerLabel.textContent, 'state-paused');
-        showActiveControls('Продолжить');
+        showControls('Продолжить');
       }
 
       function continueTimer() {
@@ -2875,197 +1926,240 @@
           startSegment(false);
           return;
         }
-        if (state === STATE_PAUSED) {
-          const now = Date.now();
-          pausedTotal += now - pausedAt;
-          pausedAt = 0;
-          state = pausedFromState;
-          if (state === STATE_PRE_COUNTDOWN && settings.muted) {
-            afterTimeEnd();
-            return;
-          }
-          audio.resume();
-          const remaining = currentDuration - elapsedSec(now);
-          updatePhaseVisuals(remaining);
-          showActiveControls('Пауза');
-          startTick();
+        phaseStartedAt += Date.now() - pausedAt;
+        state = pausedFromState;
+        if (state === STATE_PRE_COUNTDOWN && settings.muted) {
+          afterTimeEnd();
+          return;
         }
+        audio.resume();
+        renderPhase(remainingSec());
+        showControls('Пауза');
+        startTick();
       }
 
-      function onPauseOrContinue() {
-        if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN) {
-          pauseTimer();
-        } else if (state === STATE_PAUSED || state === STATE_BETWEEN) {
-          continueTimer();
-        }
+      function togglePause() {
+        if (isRunning()) pauseTimer();
+        else if (state === STATE_PAUSED || state === STATE_BETWEEN) continueTimer();
       }
 
       function resetTimer() {
         if (state === STATE_IDLE) return;
         runToken += 1;
         stopTick();
-        clearTenSecPulse();
+        clearPulse();
         audio.stopAll(false);
         releaseWakeLock();
         state = STATE_IDLE;
-        preCountdownDuration = null;
         els.statusLabel.textContent = 'Выберите режим';
         setTimerDisplay('60', '');
-        showModeControls();
+        showControls();
       }
 
-      // Меню и кнопка звука
-      function setMenuOpen(open) {
-        els.menuPanel.hidden = !open;
-        els.menuBtn.setAttribute('aria-expanded', String(open));
-        if (!open) {
-          disarmResetAll();
-        } else {
-          if (settings.showDebug) {
-            updateViewportMetrics();
-            updateAudioInfo();
-          }
-          updateVersionInfo();
-        }
+      // ================= Действия пользователя =================
+
+      function changeSetting(key, value) {
+        settings[key] = value;
+        saveSettings();
+        if (['appMode', 'useCustomBeepMp3', 'useCustomEndBeepMp3'].includes(key)) audio.preload();
+        render();
       }
 
-      els.menuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setMenuOpen(els.menuPanel.hidden);
-      });
-
-      els.modeBadgeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setMenuOpen(els.menuPanel.hidden);
-      });
-
-      els.muteBtn.addEventListener('click', () => {
-        setMuted(!settings.muted);
-      });
-
-      els.menuPanel.addEventListener('click', (e) => {
-        e.stopPropagation();
-      });
-
-      document.addEventListener('click', () => {
-        if (!els.menuPanel.hidden) setMenuOpen(false);
-      });
-
-      els.testSoundBtn.addEventListener('click', () => {
-        if (settings.muted) return;
-        audio.unlock();
-        audio.decodeAllInBackground(settings);
-        if (settings.appMode === MODE_SYNC) {
-          audio.playBeep(settings.useCustomBeepMp3);
+      function setMuted(muted) {
+        settings.muted = muted;
+        saveSettings();
+        if (muted) {
+          audio.stopAll(false);
+          // финального сигнала не будет — не ждём его
+          if (state === STATE_PRE_COUNTDOWN) afterTimeEnd();
         } else {
-          audio.playSynthBeep(BEEP_DURATION_SEC);
+          audio.unlock();
+          audio.decodeAllInBackground();
         }
-        updateAudioInfo();
-      });
+        render();
+      }
 
-      els.testEndBeepBtn.addEventListener('click', () => {
-        if (settings.muted) return;
-        audio.unlock();
-        audio.playLongBeep(settings.useCustomEndBeepMp3);
-        updateAudioInfo();
-      });
+      // ---------- Версия и офлайн-кэш ----------
 
-      // Кнопки режимов и управления
-      els.btnMinute.addEventListener('click', () => {
-        setMenuOpen(false);
-        startMode('Минута', [60]);
-      });
-      els.btnDuplet.addEventListener('click', () => {
-        setMenuOpen(false);
-        startMode('Дуплет', [30, 30]);
-      });
-      els.btnBlitz.addEventListener('click', () => {
-        setMenuOpen(false);
-        startMode('Блиц', [20, 20, 20]);
-      });
-      els.btnPause.addEventListener('click', () => {
-        setMenuOpen(false);
-        onPauseOrContinue();
-      });
-      els.btnReset.addEventListener('click', () => {
-        setMenuOpen(false);
-        resetTimer();
-      });
-
-      // Горячие клавиши
-      document.addEventListener('keydown', (e) => {
-        if (e.code === 'Escape') {
-          if (!els.menuPanel.hidden) {
-            setMenuOpen(false);
-            return;
-          }
-          resetTimer();
-          return;
-        }
-        if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const tag = (e.target && e.target.tagName) || '';
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
-          setMuted(!settings.muted);
-          return;
-        }
-        if (e.code === 'Space') {
-          const tag = (e.target && e.target.tagName) || '';
-          if (!els.menuPanel.hidden || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
-          if (state !== STATE_IDLE && state !== STATE_DONE) {
-            e.preventDefault();
-            onPauseOrContinue();
-          }
-        }
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          scheduleViewportUpdate();
-          if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN) {
-            requestWakeLock();
-            tick();
-          }
-        }
-      });
-
-      // Service Worker и обновление офлайн-кэша
+      const canUseSw = 'serviceWorker' in navigator && location.protocol.startsWith('http');
       let swRegistration = null;
 
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          updateVersionInfo();
+      function askSwVersion(controller) {
+        return new Promise((resolve) => {
+          if (!controller) {
+            resolve(null);
+            return;
+          }
+          setTimeout(() => resolve(null), 400);
+          try {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = (event) => resolve(event.data && event.data.cacheName);
+            controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+          } catch {
+            resolve(null);
+          }
         });
-        navigator.serviceWorker
-          .register('./sw.js')
-          .then((reg) => {
-            swRegistration = reg;
-            els.offlineStatus.textContent = 'Офлайн: готово после первой загрузки';
-            updateVersionInfo();
-          })
-          .catch(() => {
-            els.offlineStatus.textContent = 'Офлайн: не удалось включить кэш';
-            updateVersionInfo();
-          });
-      } else {
-        els.offlineStatus.textContent = 'Офлайн: нужен HTTPS-адрес';
       }
-      updateVersionInfo();
 
-      els.refreshCacheBtn.addEventListener('click', async () => {
+      async function updateVersionInfo() {
+        const show = (text) => { els.versionInfo.textContent = `Версия: ${text}`; };
+        if (!canUseSw) {
+          show('локально (без кэша)');
+          return;
+        }
+        let names = [await askSwVersion(navigator.serviceWorker.controller)].filter(Boolean);
+        if (!names.length && 'caches' in window) {
+          const keys = await caches.keys().catch(() => []);
+          names = keys.filter((k) => k.startsWith('chgk-timer-'));
+        }
+        show(names.length ? names.map((n) => n.replace(/^chgk-timer-/, '')).join(', ') : 'не закэширована');
+      }
+
+      async function refreshCache() {
         els.offlineStatus.textContent = 'Обновление кэша…';
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
             await Promise.all(keys.map((k) => caches.delete(k)));
           }
-          if (swRegistration) {
-            await swRegistration.update();
-          }
+          if (swRegistration) await swRegistration.update();
         } catch {
           // просто перезагрузим страницу
         }
         location.reload();
+      }
+
+      // ---------- Меню ----------
+
+      function setMenuOpen(open) {
+        els.menuPanel.hidden = !open;
+        els.menuBtn.setAttribute('aria-expanded', String(open));
+        if (!open) {
+          disarmResetAll();
+          return;
+        }
+        if (settings.showDebug) {
+          updateViewportMetrics();
+          els.audioInfo.textContent = audio.statusText();
+        }
+        updateVersionInfo();
+      }
+
+      // ---------- Подписки ----------
+
+      const on = (target, type, handler) => target.addEventListener(type, handler);
+
+      [els.menuBtn, els.modeBadgeBtn].forEach((btn) => on(btn, 'click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(els.menuPanel.hidden);
+      }));
+      on(els.menuPanel, 'click', (e) => e.stopPropagation());
+      // Любой клик вне меню (в том числе по кнопкам таймера) закрывает его
+      on(document, 'click', () => { if (!els.menuPanel.hidden) setMenuOpen(false); });
+
+      on(els.muteBtn, 'click', () => setMuted(!settings.muted));
+      modeSwitchButtons.forEach((btn) => on(btn, 'click', () => {
+        if (settings.appMode !== btn.dataset.mode) changeSetting('appMode', btn.dataset.mode);
+      }));
+      checkboxes.forEach((box) => on(box, 'change', () => changeSetting(box.dataset.setting, box.checked)));
+
+      on(els.resetAllCustomBtn, 'click', async () => {
+        if (resetAllTimer === null) {
+          els.resetAllCustomBtn.textContent = 'Точно сбросить все? Нажмите ещё раз';
+          resetAllTimer = setTimeout(disarmResetAll, 4000);
+          return;
+        }
+        disarmResetAll();
+        slotErrors.clear();
+        await runSlotAction('beep', () => audio.clearAllCustomFiles(), 'Не удалось очистить файлы');
       });
+
+      on(els.testSoundBtn, 'click', () => {
+        if (settings.muted) return;
+        audio.unlock();
+        audio.decodeAllInBackground();
+        // в турнире эта кнопка всегда проверяет встроенный писк
+        if (settings.appMode === MODE_SYNC) audio.play('beep');
+        else audio.playSynth(SOUNDS.beep.synth.seconds);
+        render();
+      });
+
+      on(els.testEndBeepBtn, 'click', () => {
+        if (settings.muted) return;
+        audio.unlock();
+        audio.play('beepEnd');
+        render();
+      });
+
+      on(els.refreshCacheBtn, 'click', refreshCache);
+
+      document.querySelectorAll('[data-segments]').forEach((btn) => on(btn, 'click', () => {
+        startMode(btn.textContent, btn.dataset.segments.split(',').map(Number));
+      }));
+      on(els.btnPause, 'click', togglePause);
+      on(els.btnReset, 'click', resetTimer);
+
+      // Горячие клавиши
+      on(document, 'keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const onControl = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON';
+        if (e.code === 'Escape') {
+          if (!els.menuPanel.hidden) setMenuOpen(false);
+          else resetTimer();
+        } else if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !onControl) {
+          setMuted(!settings.muted);
+        } else if (e.code === 'Space' && !onControl && els.menuPanel.hidden &&
+                   state !== STATE_IDLE && state !== STATE_DONE) {
+          e.preventDefault();
+          togglePause();
+        }
+      });
+
+      on(document, 'visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        scheduleViewportUpdate();
+        if (isRunning()) {
+          requestWakeLock();
+          tick();
+        }
+      });
+
+      on(els.timerLabel, 'animationend', (e) => {
+        if (e.animationName === 'tenSecPulse') clearPulse();
+      });
+
+      on(window, 'resize', scheduleViewportUpdate);
+      on(window, 'orientationchange', scheduleViewportUpdate);
+      on(window, 'pageshow', scheduleViewportUpdate);
+      if (window.visualViewport) {
+        on(window.visualViewport, 'resize', scheduleViewportUpdate);
+        on(window.visualViewport, 'scroll', scheduleViewportUpdate);
+      }
+      if (finePointer && finePointer.addEventListener) on(finePointer, 'change', updateHintsVisibility);
+
+      // ================= Запуск =================
+
+      scheduleViewportUpdate();
+      Object.keys(SOUNDS).forEach(buildSlot);
+      audio.preload();
+      render();
+
+      if (canUseSw) {
+        on(navigator.serviceWorker, 'controllerchange', updateVersionInfo);
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => {
+            swRegistration = reg;
+            els.offlineStatus.textContent = 'Офлайн: готово после первой загрузки';
+          })
+          .catch(() => {
+            els.offlineStatus.textContent = 'Офлайн: не удалось включить кэш';
+          })
+          .then(updateVersionInfo);
+      } else {
+        els.offlineStatus.textContent = 'Офлайн: нужен HTTPS-адрес';
+      }
+      updateVersionInfo();
     })();
   </script>
 </body>
