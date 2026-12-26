@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="Таймер ЧГК" />
   <title>Таймер ЧГК</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
     :root {
       --bg: #12151c;
@@ -97,6 +97,9 @@
       left: 0;
       z-index: 30;
       width: min(320px, calc(100vw - 24px));
+      max-height: calc(100vh - 70px);
+      max-height: calc(100dvh - 70px);
+      overflow-y: auto;
       background: var(--menu-bg);
       border: 1px solid var(--menu-border);
       border-radius: 14px;
@@ -328,12 +331,17 @@
           <span>time_end.mp3 в конце минуты</span>
         </label>
         <label class="menu-check">
+          <input type="checkbox" id="optCountdown" />
+          <span>Обратный отсчёт 10 → 0 (countdown.mp3)</span>
+        </label>
+        <label class="menu-check">
           <input type="checkbox" id="optCustomBeep" />
           <span>Свой media/beep.mp3 вместо писка</span>
         </label>
         <div class="menu-sep"></div>
         <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
         <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
+        <div id="versionInfo" class="menu-meta">Версия: проверка…</div>
       </div>
     </div>
 
@@ -374,6 +382,7 @@
         play10Seconds: true,
         play10SecondsDupletBlitz: false,
         playTimeEnd: true,
+        playCountdown: true,
         useCustomBeepMp3: false,
       };
 
@@ -685,12 +694,15 @@
         }
 
         getWarningText(settings) {
-          const required = ['time', 'countdown'];
+          const required = ['time'];
           if (settings.play10Seconds || settings.play10SecondsDupletBlitz) {
             required.push('tenSeconds');
           }
           if (settings.playTimeEnd) {
             required.push('timeEnd');
+          }
+          if (settings.playCountdown) {
+            required.push('countdown');
           }
           const missing = required
             .filter((k) => this.missingKeys.has(k))
@@ -721,9 +733,11 @@
         opt10SecMinute: document.getElementById('opt10SecMinute'),
         opt10SecDupletBlitz: document.getElementById('opt10SecDupletBlitz'),
         optTimeEnd: document.getElementById('optTimeEnd'),
+        optCountdown: document.getElementById('optCountdown'),
         optCustomBeep: document.getElementById('optCustomBeep'),
         refreshCacheBtn: document.getElementById('refreshCacheBtn'),
         offlineStatus: document.getElementById('offlineStatus'),
+        versionInfo: document.getElementById('versionInfo'),
         statusLabel: document.getElementById('statusLabel'),
         timerLabel: document.getElementById('timerLabel'),
         modeButtons: document.getElementById('modeButtons'),
@@ -775,6 +789,7 @@
         els.opt10SecMinute.checked = !!settings.play10Seconds;
         els.opt10SecDupletBlitz.checked = !!settings.play10SecondsDupletBlitz;
         els.optTimeEnd.checked = !!settings.playTimeEnd;
+        els.optCountdown.checked = !!settings.playCountdown;
         els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
         updateWarning();
       }
@@ -785,6 +800,7 @@
         [els.opt10SecMinute, 'play10Seconds'],
         [els.opt10SecDupletBlitz, 'play10SecondsDupletBlitz'],
         [els.optTimeEnd, 'playTimeEnd'],
+        [els.optCountdown, 'playCountdown'],
         [els.optCustomBeep, 'useCustomBeepMp3'],
       ].forEach(([checkbox, key]) => {
         checkbox.addEventListener('change', () => {
@@ -795,6 +811,68 @@
       });
 
       syncSettingsUI();
+
+      // Отображение версии из sw.js / кэша
+      function formatVersion(cacheName) {
+        if (!cacheName) return '—';
+        return cacheName.replace(/^chgk-timer-/, '');
+      }
+
+      function askSwVersion(controller) {
+        return new Promise((resolve) => {
+          if (!controller) {
+            resolve(null);
+            return;
+          }
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(null), 400);
+          try {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = (event) => {
+              const name = event.data && event.data.cacheName;
+              finish(typeof name === 'string' ? name : null);
+            };
+            controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+          } catch {
+            finish(null);
+          }
+        });
+      }
+
+      async function readVersionFromCaches() {
+        if (!('caches' in window)) return null;
+        try {
+          const keys = await caches.keys();
+          const matched = keys.filter((k) => k.startsWith('chgk-timer-'));
+          return matched.length ? matched : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function updateVersionInfo() {
+        if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
+          els.versionInfo.textContent = 'Версия: локально (без кэша)';
+          return;
+        }
+        const activeName = await askSwVersion(navigator.serviceWorker.controller);
+        if (activeName) {
+          els.versionInfo.textContent = `Версия: ${formatVersion(activeName)}`;
+          return;
+        }
+        const cacheNames = await readVersionFromCaches();
+        if (cacheNames) {
+          els.versionInfo.textContent = `Версия: ${cacheNames.map(formatVersion).join(', ')}`;
+          return;
+        }
+        els.versionInfo.textContent = 'Версия: не закэширована';
+      }
 
       // Wake Lock (чтобы экран не гас во время вопроса)
       async function requestWakeLock() {
@@ -899,6 +977,14 @@
         startTick();
       }
 
+      function afterTimeEnd() {
+        if (settings.playCountdown) {
+          startCountdown();
+        } else {
+          finishAll();
+        }
+      }
+
       function startCountdown() {
         const myToken = runToken;
         state = STATE_COUNTDOWN;
@@ -931,7 +1017,7 @@
         if (settings.playTimeEnd) {
           const onTimeEndDone = (token) => {
             if (runToken === myToken && state === STATE_PRE_COUNTDOWN && token === preCountdownToken) {
-              startCountdown();
+              afterTimeEnd();
             }
           };
           const res = audio.startTimeEnd(onTimeEndDone);
@@ -959,7 +1045,7 @@
             audio.decodeKey('timeEnd').then((buf) => {
               if (runToken !== myToken || state !== STATE_PRE_COUNTDOWN) return;
               if (!buf) {
-                startCountdown();
+                afterTimeEnd();
                 return;
               }
               const r2 = audio.startTimeEnd(onTimeEndDone);
@@ -969,18 +1055,18 @@
                 phaseStartedAt = Date.now();
                 pausedTotal = 0;
               } else {
-                startCountdown();
+                afterTimeEnd();
               }
             });
             return;
           }
         }
 
-        startCountdown();
+        afterTimeEnd();
       }
 
       function finishAll() {
-        // Финальный звук уже прозвучал по окончании минуты; countdown.mp3 не обрываем
+        // Финальный звук уже прозвучал по окончании минуты; countdown.mp3 и хвост time_end.mp3 не обрываем
         state = STATE_DONE;
         stopTick();
         releaseWakeLock();
@@ -1017,7 +1103,7 @@
             ? Math.min(PRE_COUNTDOWN_MAX_SEC, preCountdownDuration + 0.6)
             : PRE_COUNTDOWN_FALLBACK_SEC;
           if (elapsed >= maxWait) {
-            startCountdown();
+            afterTimeEnd();
           }
         } else if (state === STATE_COUNTDOWN) {
           const remaining = currentDuration - elapsedSec(now);
@@ -1085,6 +1171,7 @@
       function setMenuOpen(open) {
         els.menuPanel.hidden = !open;
         els.menuBtn.setAttribute('aria-expanded', String(open));
+        if (open) updateVersionInfo();
       }
 
       els.menuBtn.addEventListener('click', (e) => {
@@ -1155,18 +1242,24 @@
       let swRegistration = null;
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          updateVersionInfo();
+        });
         navigator.serviceWorker
           .register('./sw.js')
           .then((reg) => {
             swRegistration = reg;
             els.offlineStatus.textContent = 'Офлайн: готово после первой загрузки';
+            updateVersionInfo();
           })
           .catch(() => {
             els.offlineStatus.textContent = 'Офлайн: не удалось включить кэш';
+            updateVersionInfo();
           });
       } else {
         els.offlineStatus.textContent = 'Офлайн: нужен HTTPS-адрес';
       }
+      updateVersionInfo();
 
       els.refreshCacheBtn.addEventListener('click', async () => {
         els.offlineStatus.textContent = 'Обновление кэша…';

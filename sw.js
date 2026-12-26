@@ -1,12 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'chgk-timer-v1';
+const CACHE_NAME = 'chgk-timer-v1.3';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
 ];
 
 const MEDIA_FILES = [
@@ -43,6 +45,17 @@ self.addEventListener('activate', (event) => {
     );
     await self.clients.claim();
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'GET_VERSION') {
+    const payload = { cacheName: CACHE_NAME };
+    if (event.ports && event.ports[0]) {
+      event.ports[0].postMessage(payload);
+    } else if (event.source) {
+      event.source.postMessage({ type: 'VERSION', ...payload });
+    }
+  }
 });
 
 self.addEventListener('fetch', (event) => {
