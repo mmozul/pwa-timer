@@ -469,10 +469,17 @@
         <div class="menu-sep"></div>
         <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
         <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
-        <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
         <div id="versionInfo" class="menu-meta">Версия: проверка…</div>
-        <div id="audioInfo" class="menu-meta">Звук: проверка…</div>
-        <div id="screenInfo" class="menu-meta">Экран: проверка…</div>
+        <div class="menu-sep"></div>
+        <label class="menu-check">
+          <input type="checkbox" id="optShowDebug" />
+          <span>Показывать отладочную информацию</span>
+        </label>
+        <div id="debugSection" hidden>
+          <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
+          <div id="audioInfo" class="menu-meta">Звук: проверка…</div>
+          <div id="screenInfo" class="menu-meta">Экран: проверка…</div>
+        </div>
       </div>
     </div>
 
@@ -517,6 +524,7 @@
         playCountdownSound: false,
         useCustomBeepMp3: false,
         muted: false,
+        showDebug: false,
       };
 
       const MEDIA_FILES = {
@@ -1003,6 +1011,8 @@
         optCountdownSound: document.getElementById('optCountdownSound'),
         optCountdownSoundWrap: document.getElementById('optCountdownSoundWrap'),
         optCustomBeep: document.getElementById('optCustomBeep'),
+        optShowDebug: document.getElementById('optShowDebug'),
+        debugSection: document.getElementById('debugSection'),
         testSoundBtn: document.getElementById('testSoundBtn'),
         refreshCacheBtn: document.getElementById('refreshCacheBtn'),
         offlineStatus: document.getElementById('offlineStatus'),
@@ -1194,7 +1204,7 @@
       audio.setMuted(!!settings.muted);
       audio.preloadAllRaw();
 
-      // Синхронизация кнопки звука и чекбоксов с настройками
+      // Синхронизация кнопки звука, отладки и чекбоксов с настройками
       function syncMuteUI() {
         const muted = !!settings.muted;
         els.muteBtn.classList.toggle('is-muted', muted);
@@ -1231,6 +1241,15 @@
         els.optCountdownSoundWrap.classList.toggle('is-disabled', !enabled);
       }
 
+      function syncDebugUI() {
+        const show = !!settings.showDebug;
+        els.debugSection.hidden = !show;
+        if (show) {
+          updateViewportMetrics();
+          updateAudioInfo();
+        }
+      }
+
       function syncSettingsUI() {
         els.optTimeAtStart.checked = !!settings.playTimeAtStart;
         els.optTimeNextSegment.checked = !!settings.playTimeOnNextSegment;
@@ -1240,7 +1259,9 @@
         els.optCountdown.checked = !!settings.enableCountdown;
         els.optCountdownSound.checked = !!settings.playCountdownSound;
         els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
+        els.optShowDebug.checked = !!settings.showDebug;
         syncCountdownSoundUI();
+        syncDebugUI();
         syncMuteUI();
       }
 
@@ -1253,11 +1274,13 @@
         [els.optCountdown, 'enableCountdown'],
         [els.optCountdownSound, 'playCountdownSound'],
         [els.optCustomBeep, 'useCustomBeepMp3'],
+        [els.optShowDebug, 'showDebug'],
       ].forEach(([checkbox, key]) => {
         checkbox.addEventListener('change', () => {
           settings[key] = checkbox.checked;
           saveSettings(settings);
           syncCountdownSoundUI();
+          syncDebugUI();
           updateWarning();
         });
       });
@@ -1660,9 +1683,11 @@
         els.menuPanel.hidden = !open;
         els.menuBtn.setAttribute('aria-expanded', String(open));
         if (open) {
-          updateViewportMetrics();
+          if (settings.showDebug) {
+            updateViewportMetrics();
+            updateAudioInfo();
+          }
           updateVersionInfo();
-          updateAudioInfo();
         }
       }
 
