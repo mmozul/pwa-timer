@@ -281,35 +281,6 @@
       accent-color: #3b82f6;
     }
 
-    .menu-input-wrap {
-      padding: 0 8px 8px 38px;
-    }
-
-    .menu-input {
-      width: 100%;
-      background: #0f172a;
-      color: var(--idle);
-      border: 1px solid var(--menu-border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 16px;
-      line-height: 1.25;
-      outline: none;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    .menu-input:focus {
-      border-color: #3b82f6;
-    }
-
-    .menu-input-hint {
-      font-size: 12px;
-      color: var(--subtle);
-      margin-top: 4px;
-      line-height: 1.3;
-    }
-
     .menu-override-note {
       font-size: 12px;
       color: #93c5fd;
@@ -371,6 +342,10 @@
 
     .menu-details[open] .menu-summary-arrow {
       transform: rotate(180deg);
+    }
+
+    .sound-settings-body {
+      padding-top: 2px;
     }
 
     .sound-slots-wrap {
@@ -728,79 +703,75 @@
         </div>
         <div class="menu-sep"></div>
 
-        <div id="soundSettingsTitle" class="menu-title">Настройки звука (Турнир)</div>
+        <details id="soundSettingsDetails" class="menu-details">
+          <summary class="menu-summary">
+            <span id="soundSettingsTitle">Настройки звука (Турнир)</span>
+            <span class="menu-summary-right">
+              <span class="menu-summary-arrow" aria-hidden="true">▾</span>
+            </span>
+          </summary>
+          <div class="sound-settings-body">
+            <div id="tournamentSettings">
+              <label class="menu-check">
+                <input type="checkbox" id="optTimeAtStart" />
+                <span>time.mp3 при старте</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="optTimeNextSegment" />
+                <span>time.mp3 после «Продолжить»</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="opt10SecMinute" />
+                <span>10_seconds.mp3 в «Минуте»</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="opt10SecDupletBlitz" />
+                <span>10_seconds.mp3 в дуплете/блице (последний отрезок)</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="optTimeEnd" />
+                <span>time_end.mp3 в конце минуты</span>
+              </label>
+            </div>
 
-        <div id="tournamentSettings">
-          <label class="menu-check">
-            <input type="checkbox" id="optTimeAtStart" />
-            <span>time.mp3 при старте</span>
-          </label>
-          <label class="menu-check">
-            <input type="checkbox" id="optTimeNextSegment" />
-            <span>time.mp3 после «Продолжить»</span>
-          </label>
-          <label class="menu-check">
-            <input type="checkbox" id="opt10SecMinute" />
-            <span>10_seconds.mp3 в «Минуте»</span>
-          </label>
-          <label class="menu-check">
-            <input type="checkbox" id="opt10SecDupletBlitz" />
-            <span>10_seconds.mp3 в дуплете/блице (последний отрезок)</span>
-          </label>
-          <label class="menu-check">
-            <input type="checkbox" id="optTimeEnd" />
-            <span>time_end.mp3 в конце минуты</span>
-          </label>
-        </div>
+            <div id="syncSettings" hidden>
+              <label class="menu-check">
+                <input type="checkbox" id="optSyncBeepNextSegment" />
+                <span>Писк после «Продолжить»</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="optSyncBeep10DupletBlitz" />
+                <span>Писк на 10 сек. в дуплете/блице (последний отрезок)</span>
+              </label>
+            </div>
 
-        <div id="syncSettings" hidden>
-          <label class="menu-check">
-            <input type="checkbox" id="optSyncBeepNextSegment" />
-            <span>Писк после «Продолжить»</span>
-          </label>
-          <label class="menu-check">
-            <input type="checkbox" id="optSyncBeep10DupletBlitz" />
-            <span>Писк на 10 сек. в дуплете/блице (последний отрезок)</span>
-          </label>
-        </div>
+            <label class="menu-check">
+              <input type="checkbox" id="optCountdown" />
+              <span>Обратный отсчёт 10 → 0</span>
+            </label>
+            <label class="menu-check menu-check-sub" id="optCountdownSoundWrap">
+              <input type="checkbox" id="optCountdownSound" />
+              <span>Звук отсчёта (countdown.mp3)</span>
+            </label>
+            <label class="menu-check" id="optCustomBeepWrap">
+              <input type="checkbox" id="optCustomBeep" />
+              <span id="optCustomBeepLabel">Свой media/beep.mp3 вместо писка</span>
+            </label>
+            <div id="optCustomBeepOverrideNote" class="menu-override-note" hidden>
+              Перекрыто файлом с устройства
+            </div>
 
-        <label class="menu-check">
-          <input type="checkbox" id="optCountdown" />
-          <span>Обратный отсчёт 10 → 0</span>
-        </label>
-        <label class="menu-check menu-check-sub" id="optCountdownSoundWrap">
-          <input type="checkbox" id="optCountdownSound" />
-          <span>Звук отсчёта (countdown.mp3)</span>
-        </label>
-        <label class="menu-check" id="optCustomBeepWrap">
-          <input type="checkbox" id="optCustomBeep" />
-          <span id="optCustomBeepLabel">Свой media/beep.mp3 вместо писка</span>
-        </label>
-        <div id="optCustomBeepOverrideNote" class="menu-override-note" hidden>
-          Перекрыто файлом с устройства
-        </div>
-
-        <div id="optCustomEndBeepWrap" hidden>
-          <label class="menu-check" id="optCustomEndBeepCheckWrap">
-            <input type="checkbox" id="optCustomEndBeep" />
-            <span>Свой MP3 вместо длинного писка</span>
-          </label>
-          <div id="customEndBeepPathWrap" class="menu-input-wrap" hidden>
-            <input
-              type="text"
-              id="optCustomEndBeepPath"
-              class="menu-input"
-              placeholder="./media/beep_end.mp3"
-              spellcheck="false"
-              autocomplete="off"
-              autocapitalize="none"
-            />
-            <div class="menu-input-hint">Путь к файлу, например ./media/beep_end.mp3</div>
+            <div id="optCustomEndBeepWrap" hidden>
+              <label class="menu-check" id="optCustomEndBeepCheckWrap">
+                <input type="checkbox" id="optCustomEndBeep" />
+                <span>Свой media/long-beep.mp3 вместо длинного писка</span>
+              </label>
+              <div id="optCustomEndBeepOverrideNote" class="menu-override-note" hidden>
+                Перекрыто файлом с устройства
+              </div>
+            </div>
           </div>
-          <div id="optCustomEndBeepOverrideNote" class="menu-override-note" hidden>
-            Перекрыто файлом с устройства
-          </div>
-        </div>
+        </details>
 
         <div class="menu-sep"></div>
         <details id="customFilesDetails" class="menu-details">
@@ -872,7 +843,7 @@
       const SETTINGS_KEY = 'chgk_timer_settings_v1';
       const MODE_TOURNAMENT = 'tournament';
       const MODE_SYNC = 'sync';
-      const DEFAULT_END_BEEP_PATH = './media/beep_end.mp3';
+      const DEFAULT_END_BEEP_PATH = './media/long-beep.mp3';
 
       const IDB_NAME = 'chgk_timer_media_v1';
       const IDB_VERSION = 1;
@@ -890,10 +861,9 @@
         syncBeepOnNextSegment: false,
         syncBeep10SecDupletBlitz: true,
         enableCountdown: true,
-        playCountdownSound: false,
+        playCountdownSound: true,
         useCustomBeepMp3: false,
         useCustomEndBeepMp3: false,
-        customEndBeepPath: DEFAULT_END_BEEP_PATH,
         muted: false,
         showDebug: false,
       };
@@ -913,6 +883,7 @@
         timeEnd: 'time_end.mp3',
         countdown: 'countdown.mp3',
         beep: 'beep.mp3',
+        beepEnd: 'long-beep.mp3',
       };
 
       const SOUND_SLOTS = [
@@ -951,9 +922,7 @@
           title: 'Длинный писк',
           tag: 'Синхрон',
           defaultLabel: (s) =>
-            s.useCustomEndBeepMp3
-              ? normalizeAudioPath(s.customEndBeepPath)
-              : 'встроенный 1 с',
+            s.useCustomEndBeepMp3 ? 'media/long-beep.mp3' : 'встроенный 1 с',
         },
       ];
 
@@ -988,11 +957,6 @@
         'state-done',
       ];
 
-      function normalizeAudioPath(val) {
-        const trimmed = typeof val === 'string' ? val.trim() : '';
-        return trimmed || DEFAULT_END_BEEP_PATH;
-      }
-
       function formatFileSize(bytes) {
         if (!Number.isFinite(bytes) || bytes <= 0) return '';
         if (bytes < 1024) return `${bytes} Б`;
@@ -1008,7 +972,6 @@
           if (merged.appMode !== MODE_TOURNAMENT && merged.appMode !== MODE_SYNC) {
             merged.appMode = MODE_TOURNAMENT;
           }
-          merged.customEndBeepPath = normalizeAudioPath(merged.customEndBeepPath);
           return merged;
         } catch {
           return { ...DEFAULT_SETTINGS };
@@ -1331,28 +1294,6 @@
           this.notifyChange();
         }
 
-        setEndBeepUrl(url, shouldFetch = false) {
-          const normalized = normalizeAudioPath(url);
-          const changed = MEDIA_FILES.beepEnd !== normalized;
-          if (changed) {
-            MEDIA_FILES.beepEnd = normalized;
-            // Если загружен свой файл с устройства, не трогаем активный буфер
-            if (!this.hasCustom('beepEnd')) {
-              this.bumpKeyVersion('beepEnd');
-              this.rawBuffers.delete('beepEnd');
-              this.decodedBuffers.delete('beepEnd');
-              this.missingKeys.delete('beepEnd');
-              this.errorKeys.delete('beepEnd');
-              this.fetchPromises.delete('beepEnd');
-              this.decodePromises.delete('beepEnd');
-              this.notifyChange();
-            }
-          }
-          if (shouldFetch && !this.hasCustom('beepEnd') && !this.rawBuffers.has('beepEnd')) {
-            this.fetchRaw('beepEnd');
-          }
-        }
-
         setPlaybackSession() {
           if (this.muted) return;
           try {
@@ -1477,10 +1418,6 @@
         }
 
         preloadForSettings(settings) {
-          this.setEndBeepUrl(
-            settings.customEndBeepPath,
-            settings.appMode === MODE_SYNC && settings.useCustomEndBeepMp3
-          );
           this.idbReadyPromise.then(() => {
             this.getActiveKeys(settings).forEach((key) => {
               this.fetchRaw(key);
@@ -1929,7 +1866,7 @@
               settings.useCustomEndBeepMp3 &&
               (this.missingKeys.has('beepEnd') || this.errorKeys.has('beepEnd'))
             ) {
-              parts.push(`${MEDIA_FILES.beepEnd} недоступен — встроенный длинный писк`);
+              parts.push('media/long-beep.mp3 недоступен — встроенный длинный писк');
             }
           }
           return parts.join(' • ');
@@ -1966,8 +1903,6 @@
         optCustomEndBeepWrap: document.getElementById('optCustomEndBeepWrap'),
         optCustomEndBeepCheckWrap: document.getElementById('optCustomEndBeepCheckWrap'),
         optCustomEndBeep: document.getElementById('optCustomEndBeep'),
-        customEndBeepPathWrap: document.getElementById('customEndBeepPathWrap'),
-        optCustomEndBeepPath: document.getElementById('optCustomEndBeepPath'),
         optCustomEndBeepOverrideNote: document.getElementById('optCustomEndBeepOverrideNote'),
         customFilesCount: document.getElementById('customFilesCount'),
         customSoundSlots: document.getElementById('customSoundSlots'),
@@ -2369,11 +2304,6 @@
         const hasCustomEndBeep = audio.hasCustom('beepEnd');
         els.optCustomEndBeep.disabled = hasCustomEndBeep;
         els.optCustomEndBeepCheckWrap.classList.toggle('is-disabled', hasCustomEndBeep);
-        els.customEndBeepPathWrap.hidden = !(
-          isSync &&
-          settings.useCustomEndBeepMp3 &&
-          !hasCustomEndBeep
-        );
         els.optCustomEndBeepOverrideNote.hidden = !(isSync && hasCustomEndBeep);
       }
 
@@ -2455,20 +2385,6 @@
         syncModeUI();
       }
 
-      function applyCustomEndBeepPath(rawValue) {
-        const normalized = normalizeAudioPath(rawValue);
-        els.optCustomEndBeepPath.value = normalized;
-        settings.customEndBeepPath = normalized;
-        saveSettings(settings);
-        audio.setEndBeepUrl(
-          normalized,
-          settings.appMode === MODE_SYNC && settings.useCustomEndBeepMp3
-        );
-        syncCustomSoundSlotsUI();
-        updateWarning();
-        updateAudioInfo();
-      }
-
       function setMuted(muted) {
         settings.muted = !!muted;
         saveSettings(settings);
@@ -2511,7 +2427,6 @@
         els.optCountdownSound.checked = !!settings.playCountdownSound;
         els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
         els.optCustomEndBeep.checked = !!settings.useCustomEndBeepMp3;
-        els.optCustomEndBeepPath.value = normalizeAudioPath(settings.customEndBeepPath);
         els.optShowDebug.checked = !!settings.showDebug;
         syncDebugUI();
         syncModeUI();
@@ -2548,16 +2463,6 @@
           syncModeUI();
           syncDebugUI();
         });
-      });
-
-      els.optCustomEndBeepPath.addEventListener('change', () => {
-        applyCustomEndBeepPath(els.optCustomEndBeepPath.value);
-      });
-      els.optCustomEndBeepPath.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          els.optCustomEndBeepPath.blur();
-        }
       });
 
       syncSettingsUI();
@@ -3060,9 +2965,6 @@
 
       els.testEndBeepBtn.addEventListener('click', () => {
         if (settings.muted) return;
-        if (settings.useCustomEndBeepMp3 && !audio.hasCustom('beepEnd')) {
-          applyCustomEndBeepPath(els.optCustomEndBeepPath.value);
-        }
         audio.unlock();
         audio.playLongBeep(settings.useCustomEndBeepMp3);
         updateAudioInfo();
