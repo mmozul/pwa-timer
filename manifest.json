@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Таймер ЧГК",
+  "short_name": "Таймер ЧГК",
+  "description": "Таймер на минуту, дуплет и блиц со звуком и обратным отсчётом 10 → 0",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12151c",
+  "theme_color": "#12151c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

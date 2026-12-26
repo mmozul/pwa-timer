@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Таймер ЧГК" />
+  <title>Таймер ЧГК</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #12151c;
+      --idle: #e2e8f0;
+      --run: #4ade80;
+      --wait: #fbbf24;
+      --paused: #94a3b8;
+      --countdown: #f87171;
+      --done: #94a3b8;
+      --subtle: #94a3b8;
+      --menu-bg: #1e293b;
+      --menu-border: #334155;
+      --mode-bg: #2563eb;
+      --mode-active: #1d4ed8;
+      --action-bg: #334155;
+      --action-active: #475569;
+      --reset-bg: #7f1d1d;
+      --reset-active: #991b1b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--idle);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .menu-btn {
+      background: transparent;
+      color: var(--idle);
+      border: 0;
+      font-size: 28px;
+      line-height: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .menu-btn:active {
+      background: var(--menu-bg);
+    }
+
+    .menu-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 30;
+      width: min(320px, calc(100vw - 24px));
+      background: var(--menu-bg);
+      border: 1px solid var(--menu-border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .menu-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 8px 8px;
+    }
+
+    .menu-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.25;
+      color: var(--idle);
+      cursor: pointer;
+    }
+
+    .menu-check:active {
+      background: var(--menu-border);
+    }
+
+    .menu-check input {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      accent-color: #3b82f6;
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--menu-border);
+      margin: 8px 0;
+    }
+
+    .menu-action {
+      width: 100%;
+      background: transparent;
+      color: var(--idle);
+      border: 0;
+      text-align: left;
+      font-size: 15px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .menu-action:active {
+      background: var(--menu-border);
+    }
+
+    .menu-meta {
+      font-size: 12px;
+      color: var(--subtle);
+      padding: 6px 8px 2px;
+      line-height: 1.35;
+    }
+
+    .status {
+      text-align: center;
+      font-size: clamp(18px, 4.5vw, 24px);
+      font-weight: 700;
+      color: var(--subtle);
+      padding: 4px 8px 0;
+      line-height: 1.25;
+      flex-shrink: 0;
+      min-height: 1.4em;
+    }
+
+    .timer-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .timer {
+      font-size: clamp(7.2rem, 36vw, 18rem);
+      font-weight: 800;
+      line-height: 0.95;
+      color: var(--idle);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .timer.state-run { color: var(--run); }
+    .timer.state-wait { color: var(--wait); }
+    .timer.state-paused { color: var(--paused); }
+    .timer.state-countdown { color: var(--countdown); }
+    .timer.state-done { color: var(--done); }
+
+    .controls {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .btn-group {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Узкий экран: Минута сверху, Дуплет и Блиц под ней; Пауза/Сброс друг под другом */
+    .btn-group.modes {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-group.modes .btn-wide {
+      grid-column: 1 / -1;
+    }
+
+    .btn-group.active {
+      grid-template-columns: 1fr;
+    }
+
+    /* Широкий экран: все кнопки в один ряд */
+    @media (min-width: 561px) {
+      .btn-group.modes {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .btn-group.modes .btn-wide {
+        grid-column: auto;
+      }
+      .btn-group.active {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 460px;
+        margin: 0 auto;
+      }
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: clamp(18px, 4vw, 21px);
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-mode { background: var(--mode-bg); }
+    .btn-mode:active { background: var(--mode-active); }
+
+    .btn-action { background: var(--action-bg); }
+    .btn-action:active { background: var(--action-active); }
+
+    .btn-reset { background: var(--reset-bg); }
+    .btn-reset:active { background: var(--reset-active); }
+
+    .hints {
+      text-align: center;
+      font-size: 13px;
+      color: var(--subtle);
+      margin-top: 10px;
+      line-height: 1.35;
+      min-height: 0;
+    }
+
+    .audio-warning {
+      color: #fbbf24;
+    }
+
+    /* Подсказка про клавиатуру только на устройствах с мышью/клавиатурой */
+    .kb-hint {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .kb-hint {
+        display: block;
+      }
+    }
+
+    @media (max-height: 460px) and (orientation: landscape) {
+      .timer {
+        font-size: clamp(5rem, 34vh, 11rem);
+      }
+      .btn {
+        padding: 11px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <button id="menuBtn" class="menu-btn" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <div class="menu-title">Настройки звука</div>
+        <label class="menu-check">
+          <input type="checkbox" id="optTimeAtStart" />
+          <span>time.mp3 при старте</span>
+        </label>
+        <label class="menu-check">
+          <input type="checkbox" id="optTimeNextSegment" />
+          <span>time.mp3 после «Продолжить»</span>
+        </label>
+        <label class="menu-check">
+          <input type="checkbox" id="opt10SecMinute" />
+          <span>10_seconds.mp3 в «Минуте»</span>
+        </label>
+        <label class="menu-check">
+          <input type="checkbox" id="opt10SecDupletBlitz" />
+          <span>10_seconds.mp3 в дуплете/блице (последний отрезок)</span>
+        </label>
+        <label class="menu-check">
+          <input type="checkbox" id="optTimeEnd" />
+          <span>time_end.mp3 в конце минуты</span>
+        </label>
+        <label class="menu-check">
+          <input type="checkbox" id="optCustomBeep" />
+          <span>Свой media/beep.mp3 вместо писка</span>
+        </label>
+        <div class="menu-sep"></div>
+        <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
+        <div id="offlineStatus" class="menu-meta">Офлайн: проверка…</div>
+      </div>
+    </div>
+
+    <div id="statusLabel" class="status">Выберите режим</div>
+
+    <div class="timer-wrap">
+      <div id="timerLabel" class="timer">60</div>
+    </div>
+
+    <div class="controls">
+      <div id="modeButtons" class="btn-group modes">
+        <button id="btnMinute" class="btn btn-mode btn-wide" type="button">Минута</button>
+        <button id="btnDuplet" class="btn btn-mode" type="button">Дуплет</button>
+        <button id="btnBlitz" class="btn btn-mode" type="button">Блиц</button>
+      </div>
+
+      <div id="activeButtons" class="btn-group active" hidden>
+        <button id="btnPause" class="btn btn-action" type="button">Пауза</button>
+        <button id="btnReset" class="btn btn-reset" type="button">Сброс</button>
+      </div>
+
+      <div class="hints">
+        <div id="audioWarning" class="audio-warning" hidden></div>
+        <div id="kbHint" class="kb-hint">Пробел — пауза/продолжить • Esc — сброс</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SETTINGS_KEY = 'chgk_timer_settings_v1';
+
+      const DEFAULT_SETTINGS = {
+        playTimeAtStart: true,
+        playTimeOnNextSegment: false,
+        play10Seconds: true,
+        play10SecondsDupletBlitz: false,
+        playTimeEnd: true,
+        useCustomBeepMp3: false,
+      };
+
+      const MEDIA_FILES = {
+        time: './media/time.mp3',
+        tenSeconds: './media/10_seconds.mp3',
+        timeEnd: './media/time_end.mp3',
+        countdown: './media/countdown.mp3',
+        beep: './media/beep.mp3',
+      };
+
+      const FILE_LABELS = {
+        time: 'time.mp3',
+        tenSeconds: '10_seconds.mp3',
+        timeEnd: 'time_end.mp3',
+        countdown: 'countdown.mp3',
+        beep: 'beep.mp3',
+      };
+
+      const TEN_SECONDS_MARK = 10.0;
+      const COUNTDOWN_SECONDS = 10;
+      const PRE_COUNTDOWN_FALLBACK_SEC = 2.0;
+      const PRE_COUNTDOWN_MAX_SEC = 10.0;
+      const TICK_MS = 40;
+
+      const BEEP_FREQ_HZ = 880.0;
+      const BEEP_DURATION_SEC = 0.25;
+      const BEEP_VOLUME = 0.6;
+
+      const STATE_IDLE = 'idle';
+      const STATE_SEGMENT = 'segment';
+      const STATE_BETWEEN = 'between';
+      const STATE_PRE_COUNTDOWN = 'pre_countdown';
+      const STATE_COUNTDOWN = 'countdown';
+      const STATE_PAUSED = 'paused';
+      const STATE_DONE = 'done';
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        } catch {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveSettings(s) {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+        } catch {
+          // игнорируем переполнение/запрет localStorage
+        }
+      }
+
+      class AudioEngine {
+        constructor(onWarningChange) {
+          this.onWarningChange = onWarningChange;
+          this.ctx = null;
+          this.unlocked = false;
+          this.rawBuffers = new Map();
+          this.decodedBuffers = new Map();
+          this.fetchPromises = new Map();
+          this.decodePromises = new Map();
+          this.missingKeys = new Set();
+          this.errorKeys = new Set();
+          this.activeSources = new Set();
+          this.timeEndToken = 0;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+          }
+          return this.ctx;
+        }
+
+        unlock() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          if (!this.unlocked) {
+            try {
+              const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+              const src = ctx.createBufferSource();
+              src.buffer = silent;
+              src.connect(ctx.destination);
+              src.start(0);
+              this.unlocked = true;
+            } catch {
+              // повторим при следующем касании
+            }
+          }
+        }
+
+        async resume() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            try {
+              await ctx.resume();
+            } catch {
+              // игнорируем
+            }
+          }
+        }
+
+        async suspend() {
+          if (!this.ctx) return;
+          if (this.ctx.state === 'running') {
+            try {
+              await this.ctx.suspend();
+            } catch {
+              // игнорируем
+            }
+          }
+        }
+
+        preloadAllRaw() {
+          Object.keys(MEDIA_FILES).forEach((key) => {
+            this.fetchRaw(key);
+          });
+        }
+
+        fetchRaw(key) {
+          if (this.rawBuffers.has(key)) {
+            return Promise.resolve(this.rawBuffers.get(key));
+          }
+          if (this.fetchPromises.has(key)) {
+            return this.fetchPromises.get(key);
+          }
+          const promise = (async () => {
+            try {
+              const res = await fetch(MEDIA_FILES[key]);
+              if (!res.ok) {
+                this.missingKeys.add(key);
+                this.onWarningChange();
+                return null;
+              }
+              const data = await res.arrayBuffer();
+              this.rawBuffers.set(key, data);
+              this.missingKeys.delete(key);
+              this.onWarningChange();
+              return data;
+            } catch {
+              this.missingKeys.add(key);
+              this.onWarningChange();
+              return null;
+            } finally {
+              this.fetchPromises.delete(key);
+            }
+          })();
+          this.fetchPromises.set(key, promise);
+          return promise;
+        }
+
+        decodeKey(key) {
+          if (this.decodedBuffers.has(key)) {
+            return Promise.resolve(this.decodedBuffers.get(key));
+          }
+          if (this.decodePromises.has(key)) {
+            return this.decodePromises.get(key);
+          }
+          const promise = (async () => {
+            const ctx = this.ensureContext();
+            if (!ctx) return null;
+            const raw = await this.fetchRaw(key);
+            if (!raw) return null;
+            try {
+              const copy = raw.slice(0);
+              const decoded = await new Promise((resolve, reject) => {
+                const maybePromise = ctx.decodeAudioData(copy, resolve, reject);
+                if (maybePromise && typeof maybePromise.then === 'function') {
+                  maybePromise.then(resolve, reject);
+                }
+              });
+              this.decodedBuffers.set(key, decoded);
+              this.errorKeys.delete(key);
+              this.onWarningChange();
+              return decoded;
+            } catch {
+              this.errorKeys.add(key);
+              this.onWarningChange();
+              return null;
+            } finally {
+              this.decodePromises.delete(key);
+            }
+          })();
+          this.decodePromises.set(key, promise);
+          return promise;
+        }
+
+        decodeAllInBackground() {
+          // Сначала time.mp3, чтобы первый старт прозвучал мгновенно
+          this.decodeKey('time').then(() => {
+            ['tenSeconds', 'timeEnd', 'countdown', 'beep'].forEach((k) => {
+              this.decodeKey(k);
+            });
+          });
+        }
+
+        playBuffer(buffer, onEnded) {
+          const ctx = this.ensureContext();
+          if (!ctx || !buffer) return null;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(ctx.destination);
+          this.activeSources.add(src);
+          src.onended = () => {
+            if (!this.activeSources.has(src)) return;
+            this.activeSources.delete(src);
+            try { src.disconnect(); } catch {}
+            if (onEnded) onEnded();
+          };
+          src.start(0);
+          return src;
+        }
+
+        playSynthBeep() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(BEEP_FREQ_HZ, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(BEEP_VOLUME, now + 0.015);
+          gain.gain.setValueAtTime(BEEP_VOLUME, now + Math.max(0.02, BEEP_DURATION_SEC - 0.02));
+          gain.gain.linearRampToValueAtTime(0.0001, now + BEEP_DURATION_SEC);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          this.activeSources.add(osc);
+          osc.onended = () => {
+            if (!this.activeSources.has(osc)) return;
+            this.activeSources.delete(osc);
+            try { osc.disconnect(); } catch {}
+            try { gain.disconnect(); } catch {}
+          };
+          osc.start(now);
+          osc.stop(now + BEEP_DURATION_SEC + 0.01);
+        }
+
+        async playKey(key, isStillValid) {
+          const decoded = this.decodedBuffers.get(key) || (await this.decodeKey(key));
+          if (!decoded) return false;
+          if (isStillValid && !isStillValid()) return false;
+          this.playBuffer(decoded);
+          return true;
+        }
+
+        playBeep(useCustom, isStillValid) {
+          if (!useCustom) {
+            this.playSynthBeep();
+            return;
+          }
+          const ready = this.decodedBuffers.get('beep');
+          if (ready) {
+            this.playBuffer(ready);
+            return;
+          }
+          this.decodeKey('beep').then((buf) => {
+            if (isStillValid && !isStillValid()) return;
+            if (buf) {
+              this.playBuffer(buf);
+            } else {
+              this.playSynthBeep();
+            }
+          });
+        }
+
+        startTimeEnd(onEnded) {
+          const token = ++this.timeEndToken;
+          const ready = this.decodedBuffers.get('timeEnd');
+          if (ready) {
+            this.playBuffer(ready, () => {
+              if (token === this.timeEndToken) onEnded(token);
+            });
+            return { started: true, pending: false, duration: ready.duration, token };
+          }
+          if (this.missingKeys.has('timeEnd') || this.errorKeys.has('timeEnd')) {
+            return { started: false, pending: false, duration: null, token };
+          }
+          return { started: false, pending: true, duration: null, token };
+        }
+
+        stopAll() {
+          this.timeEndToken += 1;
+          this.activeSources.forEach((src) => {
+            src.onended = null;
+            try { src.stop(0); } catch {}
+            try { src.disconnect(); } catch {}
+          });
+          this.activeSources.clear();
+          this.resume();
+        }
+
+        getWarningText(settings) {
+          const required = ['time', 'countdown'];
+          if (settings.play10Seconds || settings.play10SecondsDupletBlitz) {
+            required.push('tenSeconds');
+          }
+          if (settings.playTimeEnd) {
+            required.push('timeEnd');
+          }
+          const missing = required
+            .filter((k) => this.missingKeys.has(k))
+            .map((k) => FILE_LABELS[k]);
+          const failed = required
+            .filter((k) => this.errorKeys.has(k))
+            .map((k) => FILE_LABELS[k]);
+
+          const parts = [];
+          if (missing.length) {
+            parts.push(`В media/ не найдены: ${missing.join(', ')}`);
+          }
+          if (failed.length) {
+            parts.push(`Ошибка декодирования: ${failed.join(', ')}`);
+          }
+          if (settings.useCustomBeepMp3 && (this.missingKeys.has('beep') || this.errorKeys.has('beep'))) {
+            parts.push('media/beep.mp3 недоступен — встроенный писк');
+          }
+          return parts.join(' • ');
+        }
+      }
+
+      const els = {
+        menuBtn: document.getElementById('menuBtn'),
+        menuPanel: document.getElementById('menuPanel'),
+        optTimeAtStart: document.getElementById('optTimeAtStart'),
+        optTimeNextSegment: document.getElementById('optTimeNextSegment'),
+        opt10SecMinute: document.getElementById('opt10SecMinute'),
+        opt10SecDupletBlitz: document.getElementById('opt10SecDupletBlitz'),
+        optTimeEnd: document.getElementById('optTimeEnd'),
+        optCustomBeep: document.getElementById('optCustomBeep'),
+        refreshCacheBtn: document.getElementById('refreshCacheBtn'),
+        offlineStatus: document.getElementById('offlineStatus'),
+        statusLabel: document.getElementById('statusLabel'),
+        timerLabel: document.getElementById('timerLabel'),
+        modeButtons: document.getElementById('modeButtons'),
+        activeButtons: document.getElementById('activeButtons'),
+        btnMinute: document.getElementById('btnMinute'),
+        btnDuplet: document.getElementById('btnDuplet'),
+        btnBlitz: document.getElementById('btnBlitz'),
+        btnPause: document.getElementById('btnPause'),
+        btnReset: document.getElementById('btnReset'),
+        audioWarning: document.getElementById('audioWarning'),
+      };
+
+      const settings = loadSettings();
+      let state = STATE_IDLE;
+      let pausedFromState = STATE_IDLE;
+      let modeName = '';
+      let segments = [];
+      let segmentIndex = 0;
+      let allow10Sec = false;
+      let tenSecondsPlayed = false;
+      let currentDuration = 60.0;
+      let preCountdownDuration = null;
+      let preCountdownToken = 0;
+      let phaseStartedAt = 0;
+      let pausedAt = 0;
+      let pausedTotal = 0;
+      let runToken = 0;
+      let tickId = null;
+      let wakeLock = null;
+
+      function updateWarning() {
+        const text = audio.getWarningText(settings);
+        if (text) {
+          els.audioWarning.textContent = text;
+          els.audioWarning.hidden = false;
+        } else {
+          els.audioWarning.textContent = '';
+          els.audioWarning.hidden = true;
+        }
+      }
+
+      const audio = new AudioEngine(updateWarning);
+      audio.preloadAllRaw();
+
+      // Синхронизация чекбоксов с настройками
+      function syncSettingsUI() {
+        els.optTimeAtStart.checked = !!settings.playTimeAtStart;
+        els.optTimeNextSegment.checked = !!settings.playTimeOnNextSegment;
+        els.opt10SecMinute.checked = !!settings.play10Seconds;
+        els.opt10SecDupletBlitz.checked = !!settings.play10SecondsDupletBlitz;
+        els.optTimeEnd.checked = !!settings.playTimeEnd;
+        els.optCustomBeep.checked = !!settings.useCustomBeepMp3;
+        updateWarning();
+      }
+
+      [
+        [els.optTimeAtStart, 'playTimeAtStart'],
+        [els.optTimeNextSegment, 'playTimeOnNextSegment'],
+        [els.opt10SecMinute, 'play10Seconds'],
+        [els.opt10SecDupletBlitz, 'play10SecondsDupletBlitz'],
+        [els.optTimeEnd, 'playTimeEnd'],
+        [els.optCustomBeep, 'useCustomBeepMp3'],
+      ].forEach(([checkbox, key]) => {
+        checkbox.addEventListener('change', () => {
+          settings[key] = checkbox.checked;
+          saveSettings(settings);
+          updateWarning();
+        });
+      });
+
+      syncSettingsUI();
+
+      // Wake Lock (чтобы экран не гас во время вопроса)
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        if (wakeLock) return;
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+          });
+        } catch {
+          wakeLock = null;
+        }
+      }
+
+      function releaseWakeLock() {
+        if (!wakeLock) return;
+        const lock = wakeLock;
+        wakeLock = null;
+        lock.release().catch(() => {});
+      }
+
+      function setTimerDisplay(text, colorClass) {
+        els.timerLabel.textContent = text;
+        els.timerLabel.className = 'timer' + (colorClass ? ` ${colorClass}` : '');
+      }
+
+      function showModeControls() {
+        els.modeButtons.hidden = false;
+        els.activeButtons.hidden = true;
+      }
+
+      function showActiveControls(pauseText) {
+        els.btnPause.textContent = pauseText;
+        els.modeButtons.hidden = true;
+        els.activeButtons.hidden = false;
+      }
+
+      function elapsedSec(nowMs) {
+        return Math.max(0, (nowMs - phaseStartedAt - pausedTotal) / 1000);
+      }
+
+      function stopTick() {
+        if (tickId !== null) {
+          clearInterval(tickId);
+          tickId = null;
+        }
+      }
+
+      function startTick() {
+        stopTick();
+        tickId = setInterval(tick, TICK_MS);
+      }
+
+      function updatePhaseVisuals(remaining) {
+        if (state === STATE_SEGMENT) {
+          if (segments.length === 1) {
+            els.statusLabel.textContent = modeName;
+          } else {
+            els.statusLabel.textContent = `${modeName} — вопрос ${segmentIndex + 1}/${segments.length}`;
+          }
+          setTimerDisplay(String(Math.ceil(Math.max(0, remaining))), 'state-run');
+        } else if (state === STATE_PRE_COUNTDOWN) {
+          els.statusLabel.textContent = 'Время!';
+          setTimerDisplay('0', 'state-countdown');
+        } else if (state === STATE_COUNTDOWN) {
+          els.statusLabel.textContent = 'Обратный отсчёт';
+          setTimerDisplay(String(Math.ceil(Math.max(0, remaining))), 'state-countdown');
+        }
+      }
+
+      function startMode(name, segs, allow10) {
+        audio.unlock();
+        audio.decodeAllInBackground();
+        runToken += 1;
+        stopTick();
+        audio.stopAll();
+        requestWakeLock();
+
+        modeName = name;
+        segments = segs;
+        allow10Sec = allow10;
+        segmentIndex = 0;
+        preCountdownDuration = null;
+        startSegment(settings.playTimeAtStart);
+      }
+
+      function startSegment(playStartSound) {
+        const myToken = runToken;
+        currentDuration = segments[segmentIndex];
+        tenSecondsPlayed = false;
+        state = STATE_SEGMENT;
+        phaseStartedAt = Date.now();
+        pausedTotal = 0;
+
+        if (playStartSound) {
+          audio.playKey('time', () => runToken === myToken && state === STATE_SEGMENT);
+        }
+
+        updatePhaseVisuals(currentDuration);
+        showActiveControls('Пауза');
+        startTick();
+      }
+
+      function startCountdown() {
+        const myToken = runToken;
+        state = STATE_COUNTDOWN;
+        currentDuration = COUNTDOWN_SECONDS;
+        phaseStartedAt = Date.now();
+        pausedTotal = 0;
+
+        audio.playKey('countdown', () => runToken === myToken && state === STATE_COUNTDOWN);
+        updatePhaseVisuals(currentDuration);
+        showActiveControls('Пауза');
+        startTick();
+      }
+
+      function finishSegment() {
+        const myToken = runToken;
+        stopTick();
+
+        if (segmentIndex + 1 < segments.length) {
+          state = STATE_BETWEEN;
+          audio.playBeep(
+            settings.useCustomBeepMp3,
+            () => runToken === myToken && state === STATE_BETWEEN
+          );
+          setTimerDisplay('0', 'state-wait');
+          els.statusLabel.textContent = `${modeName}: читайте вопрос ${segmentIndex + 2}`;
+          showActiveControls('Продолжить');
+          return;
+        }
+
+        if (settings.playTimeEnd) {
+          const onTimeEndDone = (token) => {
+            if (runToken === myToken && state === STATE_PRE_COUNTDOWN && token === preCountdownToken) {
+              startCountdown();
+            }
+          };
+          const res = audio.startTimeEnd(onTimeEndDone);
+          if (res.started) {
+            state = STATE_PRE_COUNTDOWN;
+            preCountdownToken = res.token;
+            preCountdownDuration = res.duration;
+            phaseStartedAt = Date.now();
+            pausedTotal = 0;
+            updatePhaseVisuals(0);
+            showActiveControls('Пауза');
+            startTick();
+            return;
+          }
+          if (res.pending) {
+            // Если time_end.mp3 ещё не догрузился, ждём декодирования и не обрываем переход
+            state = STATE_PRE_COUNTDOWN;
+            preCountdownToken = res.token;
+            preCountdownDuration = PRE_COUNTDOWN_FALLBACK_SEC;
+            phaseStartedAt = Date.now();
+            pausedTotal = 0;
+            updatePhaseVisuals(0);
+            showActiveControls('Пауза');
+            startTick();
+            audio.decodeKey('timeEnd').then((buf) => {
+              if (runToken !== myToken || state !== STATE_PRE_COUNTDOWN) return;
+              if (!buf) {
+                startCountdown();
+                return;
+              }
+              const r2 = audio.startTimeEnd(onTimeEndDone);
+              if (r2.started) {
+                preCountdownToken = r2.token;
+                preCountdownDuration = r2.duration;
+                phaseStartedAt = Date.now();
+                pausedTotal = 0;
+              } else {
+                startCountdown();
+              }
+            });
+            return;
+          }
+        }
+
+        startCountdown();
+      }
+
+      function finishAll() {
+        // Финальный звук уже прозвучал по окончании минуты; countdown.mp3 не обрываем
+        state = STATE_DONE;
+        stopTick();
+        releaseWakeLock();
+        setTimerDisplay('0', 'state-done');
+        els.statusLabel.textContent = 'Время вышло!';
+        showModeControls();
+      }
+
+      function tick() {
+        const now = Date.now();
+        if (state === STATE_SEGMENT) {
+          const elapsed = elapsedSec(now);
+          const remaining = currentDuration - elapsed;
+          if (remaining <= 0) {
+            finishSegment();
+            return;
+          }
+          const isLastSegment = segmentIndex + 1 === segments.length;
+          if (
+            allow10Sec &&
+            isLastSegment &&
+            !tenSecondsPlayed &&
+            currentDuration > TEN_SECONDS_MARK &&
+            remaining <= TEN_SECONDS_MARK
+          ) {
+            tenSecondsPlayed = true;
+            const myToken = runToken;
+            audio.playKey('tenSeconds', () => runToken === myToken && state === STATE_SEGMENT);
+          }
+          updatePhaseVisuals(remaining);
+        } else if (state === STATE_PRE_COUNTDOWN) {
+          const elapsed = elapsedSec(now);
+          const maxWait = preCountdownDuration !== null
+            ? Math.min(PRE_COUNTDOWN_MAX_SEC, preCountdownDuration + 0.6)
+            : PRE_COUNTDOWN_FALLBACK_SEC;
+          if (elapsed >= maxWait) {
+            startCountdown();
+          }
+        } else if (state === STATE_COUNTDOWN) {
+          const remaining = currentDuration - elapsedSec(now);
+          if (remaining <= 0) {
+            finishAll();
+            return;
+          }
+          updatePhaseVisuals(remaining);
+        }
+      }
+
+      function pauseTimer() {
+        pausedFromState = state;
+        state = STATE_PAUSED;
+        pausedAt = Date.now();
+        stopTick();
+        audio.suspend();
+        els.statusLabel.textContent = 'Пауза';
+        setTimerDisplay(els.timerLabel.textContent, 'state-paused');
+        showActiveControls('Продолжить');
+      }
+
+      function continueTimer() {
+        audio.unlock();
+        if (state === STATE_BETWEEN) {
+          segmentIndex += 1;
+          startSegment(settings.playTimeOnNextSegment);
+          return;
+        }
+        if (state === STATE_PAUSED) {
+          const now = Date.now();
+          pausedTotal += now - pausedAt;
+          pausedAt = 0;
+          state = pausedFromState;
+          audio.resume();
+          const remaining = currentDuration - elapsedSec(now);
+          updatePhaseVisuals(remaining);
+          showActiveControls('Пауза');
+          startTick();
+        }
+      }
+
+      function onPauseOrContinue() {
+        if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN) {
+          pauseTimer();
+        } else if (state === STATE_PAUSED || state === STATE_BETWEEN) {
+          continueTimer();
+        }
+      }
+
+      function resetTimer() {
+        if (state === STATE_IDLE) return;
+        runToken += 1;
+        stopTick();
+        audio.stopAll();
+        releaseWakeLock();
+        state = STATE_IDLE;
+        preCountdownDuration = null;
+        els.statusLabel.textContent = 'Выберите режим';
+        setTimerDisplay('60', '');
+        showModeControls();
+      }
+
+      // Меню
+      function setMenuOpen(open) {
+        els.menuPanel.hidden = !open;
+        els.menuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      els.menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(els.menuPanel.hidden);
+      });
+
+      els.menuPanel.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      document.addEventListener('click', () => {
+        if (!els.menuPanel.hidden) setMenuOpen(false);
+      });
+
+      // Кнопки режимов и управления
+      els.btnMinute.addEventListener('click', () => {
+        setMenuOpen(false);
+        startMode('Минута', [60], settings.play10Seconds);
+      });
+      els.btnDuplet.addEventListener('click', () => {
+        setMenuOpen(false);
+        startMode('Дуплет', [30, 30], settings.play10SecondsDupletBlitz);
+      });
+      els.btnBlitz.addEventListener('click', () => {
+        setMenuOpen(false);
+        startMode('Блиц', [20, 20, 20], settings.play10SecondsDupletBlitz);
+      });
+      els.btnPause.addEventListener('click', () => {
+        setMenuOpen(false);
+        onPauseOrContinue();
+      });
+      els.btnReset.addEventListener('click', () => {
+        setMenuOpen(false);
+        resetTimer();
+      });
+
+      // Горячие клавиши
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') {
+          if (!els.menuPanel.hidden) {
+            setMenuOpen(false);
+            return;
+          }
+          resetTimer();
+          return;
+        }
+        if (e.code === 'Space') {
+          const tag = (e.target && e.target.tagName) || '';
+          if (!els.menuPanel.hidden || tag === 'INPUT' || tag === 'BUTTON') return;
+          if (state !== STATE_IDLE && state !== STATE_DONE) {
+            e.preventDefault();
+            onPauseOrContinue();
+          }
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN || state === STATE_COUNTDOWN) {
+            requestWakeLock();
+            tick();
+          }
+        }
+      });
+
+      // Service Worker и обновление офлайн-кэша
+      let swRegistration = null;
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => {
+            swRegistration = reg;
+            els.offlineStatus.textContent = 'Офлайн: готово после первой загрузки';
+          })
+          .catch(() => {
+            els.offlineStatus.textContent = 'Офлайн: не удалось включить кэш';
+          });
+      } else {
+        els.offlineStatus.textContent = 'Офлайн: нужен HTTPS-адрес';
+      }
+
+      els.refreshCacheBtn.addEventListener('click', async () => {
+        els.offlineStatus.textContent = 'Обновление кэша…';
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if (swRegistration) {
+            await swRegistration.update();
+          }
+        } catch {
+          // просто перезагрузим страницу
+        }
+        location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>
