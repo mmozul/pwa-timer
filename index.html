@@ -1982,19 +1982,19 @@
       // ---------- Версия и офлайн-кэш ----------
 
       const canUseSw = 'serviceWorker' in navigator && location.protocol.startsWith('http');
-      let swRegistration = null;
 
-      function askSwVersion(controller) {
+      // Сообщение сервис-воркеру с ожиданием ответа; null — не ответил
+      function askSw(worker, type, timeoutMs) {
         return new Promise((resolve) => {
-          if (!controller) {
+          if (!worker) {
             resolve(null);
             return;
           }
-          setTimeout(() => resolve(null), 400);
+          setTimeout(() => resolve(null), timeoutMs);
           try {
             const channel = new MessageChannel();
-            channel.port1.onmessage = (event) => resolve(event.data && event.data.cacheName);
-            controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+            channel.port1.onmessage = (event) => resolve(event.data);
+            worker.postMessage({ type }, [channel.port2]);
           } catch {
             resolve(null);
           }
@@ -2007,7 +2007,8 @@
           show('локально (без кэша)');
           return;
         }
-        let names = [await askSwVersion(navigator.serviceWorker.controller)].filter(Boolean);
+        const reply = await askSw(navigator.serviceWorker.controller, 'GET_VERSION', 400);
+        let names = [reply && reply.cacheName].filter(Boolean);
         if (!names.length && 'caches' in window) {
           const keys = await caches.keys().catch(() => []);
           names = keys.filter((k) => k.startsWith('chgk-timer-'));
@@ -2015,18 +2016,42 @@
         show(names.length ? names.map((n) => n.replace(/^chgk-timer-/, '')).join(', ') : 'не закэширована');
       }
 
+      // Если нашлась новая версия приложения, ждём, пока она заменит старую
+      async function installUpdate(registration) {
+        await registration.update();
+        const worker = registration.installing || registration.waiting;
+        if (!worker) return;
+        await new Promise((resolve) => {
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'activated' || worker.state === 'redundant') resolve();
+          });
+          setTimeout(resolve, 15000);
+        });
+      }
+
+      // Кэш не очищается заранее: без связи всё сохранённое остаётся на месте
       async function refreshCache() {
-        els.offlineStatus.textContent = 'Обновление кэша…';
-        try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
-          if (swRegistration) await swRegistration.update();
-        } catch {
-          // просто перезагрузим страницу
+        if (!canUseSw) {
+          location.reload();
+          return;
         }
-        location.reload();
+        const button = els.refreshCacheBtn;
+        const label = button.textContent;
+        setDisabled(button, true);
+        button.textContent = 'Обновление кэша…';
+
+        const registration = await navigator.serviceWorker.getRegistration().catch(noop);
+        const reply = await askSw(registration && registration.active, 'REFRESH', 60000);
+        if (reply && reply.ok) {
+          await installUpdate(registration).catch(noop);
+          location.reload();
+          return;
+        }
+        button.textContent = 'Не удалось обновить — кэш не тронут';
+        setTimeout(() => {
+          button.textContent = label;
+          setDisabled(button, false);
+        }, 4000);
       }
 
       // ---------- Меню ----------
@@ -2148,8 +2173,7 @@
         on(navigator.serviceWorker, 'controllerchange', updateVersionInfo);
         navigator.serviceWorker
           .register('./sw.js')
-          .then((reg) => {
-            swRegistration = reg;
+          .then(() => {
             els.offlineStatus.textContent = 'Офлайн: готово после первой загрузки';
           })
           .catch(() => {

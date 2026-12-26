@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'chgk-timer-v1.10.0';
+const CACHE_NAME = 'chgk-timer-v1.10.1';
 
 // Обязательные файлы: без любого из них установка не проходит
 const APP_SHELL = [
@@ -22,20 +22,34 @@ const MEDIA_FILES = [
   './media/long-beep.mp3',
 ];
 
-const freshRequest = (url) => new Request(url, { cache: 'reload' });
+const fetchFresh = (url) => fetch(new Request(url, { cache: 'reload' }));
+
+// Скачивает всё заново. Старые копии при сбое сети остаются: заранее ничего не удаляется.
+async function downloadAll() {
+  // Сначала все обязательные файлы и только потом запись
+  const shell = await Promise.all(APP_SHELL.map(async (url) => {
+    const res = await fetchFresh(url);
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    return [url, res];
+  }));
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(shell.map(([url, res]) => cache.put(url, res)));
+
+  await Promise.allSettled(MEDIA_FILES.map(async (url) => {
+    try {
+      const res = await fetchFresh(url);
+      if (res.status === 200) return await cache.put(url, res);
+      if (res.status === 404) return await cache.delete(url); // файл убрали с сервера
+    } catch {
+      // нет связи — ниже берём прежнюю копию
+    }
+    const previous = await caches.match(url); // в том числе из кэша прошлой версии
+    if (previous) await cache.put(url, previous);
+  }));
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL.map(freshRequest));
-    await Promise.allSettled(
-      MEDIA_FILES.map(async (url) => {
-        const res = await fetch(freshRequest(url));
-        if (res.status === 200) await cache.put(url, res);
-      })
-    );
-    await self.skipWaiting();
-  })());
+  event.waitUntil(downloadAll().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -47,8 +61,16 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'GET_VERSION' && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME });
+  const type = event.data && event.data.type;
+  const port = event.ports[0];
+  if (!port) return;
+  if (type === 'GET_VERSION') {
+    port.postMessage({ cacheName: CACHE_NAME });
+  } else if (type === 'REFRESH') {
+    event.waitUntil(downloadAll().then(
+      () => port.postMessage({ ok: true }),
+      () => port.postMessage({ ok: false })
+    ));
   }
 });
 
