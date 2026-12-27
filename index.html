@@ -3,7 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#12151c" />
+  <meta name="theme-color" content="#12151c" id="themeColorMeta" />
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem('chgk_timer_settings_v1'));
+      if (s && s.theme === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.getElementById('themeColorMeta').setAttribute('content', '#f8fafc');
+      }
+    } catch {}
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,6 +23,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
     :root {
+      color-scheme: dark;
       --bg: #12151c;
       --idle: #e2e8f0;
       --run: #4ade80;
@@ -23,12 +33,35 @@
       --accent: #93c5fd;
       --menu-bg: #1e293b;
       --menu-border: #334155;
+      --menu-hover: #334155;
+      --icon-active-bg: #1e293b;
       --mode-bg: #2563eb;
       --mode-active: #1d4ed8;
       --action-bg: #334155;
       --action-active: #475569;
       --reset-bg: #7f1d1d;
       --reset-active: #991b1b;
+      --checkbox-accent: #3b82f6;
+      --muted-bg: rgba(248, 113, 113, 0.14);
+      --muted-bg-active: rgba(248, 113, 113, 0.24);
+      --muted-border: rgba(248, 113, 113, 0.35);
+      --badge-bg: rgba(30, 41, 59, 0.72);
+      --badge-sync-bg: rgba(37, 99, 235, 0.14);
+      --badge-sync-border: rgba(59, 130, 246, 0.45);
+      --menu-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --surface-sunken: rgba(15, 23, 42, 0.7);
+      --mode-hover: rgba(51, 65, 85, 0.55);
+      --count-bg: rgba(37, 99, 235, 0.22);
+      --count-border: rgba(59, 130, 246, 0.35);
+      --slot-bg: rgba(15, 23, 42, 0.58);
+      --slot-custom-border: rgba(59, 130, 246, 0.45);
+      --slot-tag-bg: rgba(51, 65, 85, 0.65);
+      --slot-btn-bg: #0f172a;
+      --danger-text: #fca5a5;
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --danger-active-bg: rgba(127, 29, 29, 0.45);
+      --pulse-glow-1: rgba(251, 191, 36, 0.55);
+      --pulse-glow-2: rgba(251, 191, 36, 0.35);
       /* Переопределяются из JS по фактическому размеру экрана */
       --app-top: 0px;
       --app-height: 100svh;
@@ -36,6 +69,48 @@
       --pad-right: max(12px, env(safe-area-inset-right, 0px));
       --pad-bottom: max(20px, env(safe-area-inset-bottom, 0px));
       --pad-left: max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --idle: #0f172a;
+      --run: #15803d;
+      --wait: #b45309;
+      --countdown: #dc2626;
+      --subtle: #475569;
+      --accent: #1d4ed8;
+      --menu-bg: #ffffff;
+      --menu-border: #cbd5e1;
+      --menu-hover: #e2e8f0;
+      --icon-active-bg: #e2e8f0;
+      --mode-bg: #2563eb;
+      --mode-active: #1d4ed8;
+      --action-bg: #475569;
+      --action-active: #334155;
+      --reset-bg: #b91c1c;
+      --reset-active: #991b1b;
+      --checkbox-accent: #2563eb;
+      --muted-bg: rgba(220, 38, 38, 0.08);
+      --muted-bg-active: rgba(220, 38, 38, 0.16);
+      --muted-border: rgba(220, 38, 38, 0.35);
+      --badge-bg: #ffffff;
+      --badge-sync-bg: rgba(37, 99, 235, 0.1);
+      --badge-sync-border: rgba(37, 99, 235, 0.38);
+      --menu-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+      --surface-sunken: #e2e8f0;
+      --mode-hover: rgba(148, 163, 184, 0.35);
+      --count-bg: rgba(37, 99, 235, 0.12);
+      --count-border: rgba(37, 99, 235, 0.3);
+      --slot-bg: #f1f5f9;
+      --slot-custom-border: rgba(37, 99, 235, 0.45);
+      --slot-tag-bg: #e2e8f0;
+      --slot-btn-bg: #ffffff;
+      --danger-text: #b91c1c;
+      --danger-border: rgba(220, 38, 38, 0.35);
+      --danger-active-bg: rgba(220, 38, 38, 0.12);
+      --pulse-glow-1: rgba(217, 119, 6, 0.42);
+      --pulse-glow-2: rgba(217, 119, 6, 0.25);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -92,18 +167,25 @@
 
     .top-bar {
       position: relative;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+    }
+
+    .top-bar-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 2px;
     }
 
     .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 48px;
+      width: 44px;
       height: 44px;
       padding: 0;
       background: transparent;
@@ -112,11 +194,22 @@
       border-radius: 10px;
     }
 
-    .icon-btn:active { background: var(--menu-bg); }
+    .icon-btn:active { background: var(--icon-active-bg); }
 
     .menu-btn {
+      justify-self: start;
       font-size: 28px;
       line-height: 1;
+    }
+
+    .theme-btn {
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .theme-icon {
+      width: 23px;
+      height: 23px;
+      display: block;
     }
 
     .mute-btn {
@@ -126,11 +219,11 @@
 
     .mute-btn.is-muted {
       color: var(--countdown);
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--muted-bg);
+      border-color: var(--muted-border);
     }
 
-    .mute-btn.is-muted:active { background: rgba(248, 113, 113, 0.24); }
+    .mute-btn.is-muted:active { background: var(--muted-bg-active); }
 
     .mute-icon {
       width: 26px;
@@ -139,7 +232,8 @@
     }
 
     .mode-badge {
-      background: rgba(30, 41, 59, 0.72);
+      justify-self: center;
+      background: var(--badge-bg);
       color: var(--subtle);
       border: 1px solid var(--menu-border);
       border-radius: 999px;
@@ -152,12 +246,12 @@
       transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
 
-    .mode-badge:active { background: var(--menu-bg); }
+    .mode-badge:active { background: var(--icon-active-bg); }
 
     .mode-badge.is-sync {
       color: var(--accent);
-      background: rgba(37, 99, 235, 0.14);
-      border-color: rgba(59, 130, 246, 0.45);
+      background: var(--badge-sync-bg);
+      border-color: var(--badge-sync-border);
     }
 
     /* ---------- Меню ---------- */
@@ -175,7 +269,7 @@
       border: 1px solid var(--menu-border);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--menu-shadow);
     }
 
     .menu-title {
@@ -198,7 +292,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       padding: 4px;
-      background: rgba(15, 23, 42, 0.7);
+      background: var(--surface-sunken);
       border: 1px solid var(--menu-border);
       border-radius: 10px;
       margin: 0 4px 4px;
@@ -221,7 +315,7 @@
       color: #ffffff;
     }
 
-    .mode-switch-btn:active:not(.is-active) { background: rgba(51, 65, 85, 0.55); }
+    .mode-switch-btn:active:not(.is-active) { background: var(--mode-hover); }
 
     .menu-check {
       display: flex;
@@ -235,13 +329,13 @@
       cursor: pointer;
     }
 
-    .menu-check:active { background: var(--menu-border); }
+    .menu-check:active { background: var(--menu-hover); }
 
     .menu-check input {
       width: 20px;
       height: 20px;
       flex-shrink: 0;
-      accent-color: #3b82f6;
+      accent-color: var(--checkbox-accent);
     }
 
     .menu-check-sub {
@@ -274,7 +368,7 @@
     }
 
     .menu-summary::-webkit-details-marker { display: none; }
-    .menu-summary:active { background: var(--menu-border); }
+    .menu-summary:active { background: var(--menu-hover); }
 
     .menu-summary-right {
       display: inline-flex;
@@ -288,8 +382,8 @@
 
     .menu-summary-count {
       color: var(--accent);
-      background: rgba(37, 99, 235, 0.22);
-      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: var(--count-bg);
+      border: 1px solid var(--count-border);
       border-radius: 999px;
       padding: 2px 7px;
       line-height: 1.2;
@@ -315,7 +409,7 @@
       border-radius: 8px;
     }
 
-    .menu-action:active:not(:disabled) { background: var(--menu-border); }
+    .menu-action:active:not(:disabled) { background: var(--menu-hover); }
 
     .menu-meta {
       font-size: 12px;
@@ -342,13 +436,13 @@
     }
 
     .sound-slot {
-      background: rgba(15, 23, 42, 0.58);
+      background: var(--slot-bg);
       border: 1px solid var(--menu-border);
       border-radius: 10px;
       padding: 8px 10px;
     }
 
-    .sound-slot.is-custom { border-color: rgba(59, 130, 246, 0.45); }
+    .sound-slot.is-custom { border-color: var(--slot-custom-border); }
 
     .sound-slot-head {
       display: flex;
@@ -370,7 +464,7 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--subtle);
-      background: rgba(51, 65, 85, 0.65);
+      background: var(--slot-tag-bg);
       border-radius: 999px;
       padding: 2px 7px;
       flex-shrink: 0;
@@ -413,14 +507,14 @@
       font-weight: 600;
       line-height: 1;
       color: var(--idle);
-      background: #0f172a;
+      background: var(--slot-btn-bg);
       border: 1px solid var(--menu-border);
       border-radius: 7px;
       cursor: pointer;
       touch-action: manipulation;
     }
 
-    .slot-btn:active:not(:disabled) { background: var(--menu-border); }
+    .slot-btn:active:not(:disabled) { background: var(--menu-hover); }
 
     .slot-btn-play {
       min-width: 36px;
@@ -428,11 +522,11 @@
     }
 
     .slot-btn-danger {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
     }
 
-    .slot-btn-danger:active:not(:disabled) { background: rgba(127, 29, 29, 0.45); }
+    .slot-btn-danger:active:not(:disabled) { background: var(--danger-active-bg); }
 
     .slot-reset-all {
       width: 100%;
@@ -485,12 +579,12 @@
       14% {
         transform: scale(1.42);
         color: var(--wait);
-        text-shadow: 0 0 28px rgba(251, 191, 36, 0.55);
+        text-shadow: 0 0 28px var(--pulse-glow-1);
       }
       45% {
         transform: scale(1.3);
         color: var(--wait);
-        text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+        text-shadow: 0 0 18px var(--pulse-glow-2);
       }
       100% {
         transform: scale(1);
@@ -591,18 +685,36 @@
     <div class="top-bar">
       <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Меню" aria-expanded="false">☰</button>
       <button id="modeBadgeBtn" class="mode-badge" type="button" aria-label="Сменить режим">Турнир</button>
-      <button id="muteBtn" class="icon-btn mute-btn" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук включён (M)">
-        <svg id="iconSoundOn" class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <svg id="iconSoundOff" class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
-          <line x1="22" y1="9" x2="16" y2="15"></line>
-          <line x1="16" y1="9" x2="22" y2="15"></line>
-        </svg>
-      </button>
+      <div class="top-bar-actions">
+        <button id="themeBtn" class="icon-btn theme-btn" type="button" aria-label="Включить светлую тему" aria-pressed="false" title="Светлая тема">
+          <svg id="iconThemeLight" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+            <line x1="12" y1="20" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4" y2="12"></line>
+            <line x1="20" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg id="iconThemeDark" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="muteBtn" class="icon-btn mute-btn" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук включён (M)">
+          <svg id="iconSoundOn" class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+      </div>
 
       <!-- data-only: показывать только в этом режиме; data-setting: ключ настройки чекбокса -->
       <div id="menuPanel" class="menu-panel" hidden>
@@ -663,9 +775,21 @@
               <input type="checkbox" id="optCountdownSound" data-setting="playCountdownSound" />
               <span>Звук обратного отсчёта</span>
             </label>
-            <label class="menu-check">
+            <label class="menu-check" data-only="tournament">
               <input type="checkbox" data-setting="enable10SecVisual" />
               <span>Визуальный эффект на 10 секунд</span>
+            </label>
+            <label class="menu-check" data-only="sync" hidden>
+              <input type="checkbox" data-setting="syncEnable10SecVisual" />
+              <span>Визуальный эффект на 10 секунд</span>
+            </label>
+            <label class="menu-check" data-only="tournament">
+              <input type="checkbox" data-setting="countUp" />
+              <span>Прямой отсчёт (0 → 60)</span>
+            </label>
+            <label class="menu-check" data-only="sync" hidden>
+              <input type="checkbox" data-setting="syncCountUp" />
+              <span>Прямой отсчёт (0 → 60)</span>
             </label>
           </div>
         </details>
@@ -749,9 +873,12 @@
       const SETTINGS_KEY = 'chgk_timer_settings_v1';
       const MODE_TOURNAMENT = 'tournament';
       const MODE_SYNC = 'sync';
+      const THEME_DARK = 'dark';
+      const THEME_LIGHT = 'light';
 
       const DEFAULT_SETTINGS = {
         appMode: MODE_TOURNAMENT,
+        theme: THEME_DARK,
         playTimeAtStart: true,
         playTimeOnNextSegment: false,
         play10Seconds: true,
@@ -759,6 +886,9 @@
         playTimeEnd: true,
         syncBeepOnNextSegment: false,
         syncBeep10SecDupletBlitz: true,
+        syncEnable10SecVisual: true,
+        countUp: false,
+        syncCountUp: false,
         enableCountdown: true,
         playCountdownSound: true,
         enable10SecVisual: true,
@@ -823,8 +953,16 @@
 
       function loadSettings() {
         try {
-          const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+          const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+          const merged = { ...DEFAULT_SETTINGS, ...saved };
           if (merged.appMode !== MODE_SYNC) merged.appMode = MODE_TOURNAMENT;
+          if (merged.theme !== THEME_LIGHT) merged.theme = THEME_DARK;
+          // Миграция со старой общей настройки enable10SecVisual
+          if (saved && typeof saved === 'object' &&
+              !Object.prototype.hasOwnProperty.call(saved, 'syncEnable10SecVisual') &&
+              Object.prototype.hasOwnProperty.call(saved, 'enable10SecVisual')) {
+            merged.syncEnable10SecVisual = !!saved.enable10SecVisual;
+          }
           return merged;
         } catch {
           return { ...DEFAULT_SETTINGS };
@@ -1543,7 +1681,19 @@
       // Приводит весь интерфейс (кроме таймера) в соответствие с настройками и звуком
       function render() {
         const isSync = settings.appMode === MODE_SYNC;
+        const isLight = settings.theme === THEME_LIGHT;
         const muted = !!settings.muted;
+
+        // Тема
+        document.documentElement.dataset.theme = isLight ? THEME_LIGHT : THEME_DARK;
+        if (els.themeColorMeta) {
+          els.themeColorMeta.setAttribute('content', isLight ? '#f8fafc' : '#12151c');
+        }
+        els.themeBtn.setAttribute('aria-pressed', String(isLight));
+        els.themeBtn.setAttribute('aria-label', isLight ? 'Включить тёмную тему' : 'Включить светлую тему');
+        els.themeBtn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
+        els.iconThemeLight.toggleAttribute('hidden', isLight); // у SVG нет свойства hidden
+        els.iconThemeDark.toggleAttribute('hidden', !isLight);
 
         // Режим
         modeSwitchButtons.forEach((btn) => {
@@ -1704,6 +1854,23 @@
       const remainingSec = () => duration - Math.max(0, (Date.now() - phaseStartedAt) / 1000);
 
       // Визуальный пульс на отметке 10 секунд
+      const visual10SecEnabled = () =>
+        settings.appMode === MODE_SYNC ? settings.syncEnable10SecVisual : settings.enable10SecVisual;
+
+      // Прямой отсчёт (0 → длительность отрезка) отдельно для каждого режима
+      const countUpEnabled = () =>
+        settings.appMode === MODE_SYNC ? !!settings.syncCountUp : !!settings.countUp;
+
+      const segmentDisplaySeconds = (remaining, segDuration) =>
+        countUpEnabled()
+          ? String(Math.floor(Math.max(0, Math.min(segDuration, segDuration - remaining))))
+          : String(Math.ceil(Math.max(0, remaining)));
+
+      const segmentEndValue = () =>
+        countUpEnabled() ? String(segments[segmentIndex] || duration) : '0';
+
+      const idleDisplayValue = () => (countUpEnabled() ? '0' : '60');
+
       function clearPulse() {
         els.timerLabel.classList.remove('pulse-10');
       }
@@ -1728,18 +1895,35 @@
       }
 
       function renderPhase(remaining) {
-        const seconds = String(Math.ceil(Math.max(0, remaining)));
         if (state === STATE_SEGMENT) {
           els.statusLabel.textContent = segments.length === 1
             ? modeName
             : `${modeName} — вопрос ${segmentIndex + 1}/${segments.length}`;
-          setTimerDisplay(seconds, 'state-run');
+          setTimerDisplay(segmentDisplaySeconds(remaining, duration), 'state-run');
         } else if (state === STATE_PRE_COUNTDOWN) {
           els.statusLabel.textContent = 'Время!';
-          setTimerDisplay('0', 'state-countdown');
+          setTimerDisplay(segmentEndValue(), 'state-countdown');
         } else if (state === STATE_COUNTDOWN) {
+          const seconds = String(Math.ceil(Math.max(0, remaining)));
           els.statusLabel.textContent = 'Обратный отсчёт';
           setTimerDisplay(seconds, 'state-countdown');
+        }
+      }
+
+      function syncTimerDisplay() {
+        if (state === STATE_IDLE) {
+          setTimerDisplay(idleDisplayValue(), '');
+        } else if (state === STATE_SEGMENT || state === STATE_PRE_COUNTDOWN) {
+          renderPhase(remainingSec());
+        } else if (state === STATE_BETWEEN) {
+          setTimerDisplay(segmentEndValue(), 'state-wait');
+        } else if (state === STATE_PAUSED) {
+          if (pausedFromState === STATE_SEGMENT) {
+            const pausedRemaining = duration - Math.max(0, (pausedAt - phaseStartedAt) / 1000);
+            setTimerDisplay(segmentDisplaySeconds(pausedRemaining, duration), 'state-paused');
+          } else if (pausedFromState === STATE_PRE_COUNTDOWN) {
+            setTimerDisplay(segmentEndValue(), 'state-paused');
+          }
         }
       }
 
@@ -1801,7 +1985,7 @@
         if (segmentIndex + 1 < segments.length) {
           state = STATE_BETWEEN;
           audio.play('beep', stillIn(STATE_BETWEEN));
-          setTimerDisplay('0', 'state-wait');
+          setTimerDisplay(segmentEndValue(), 'state-wait');
           els.statusLabel.textContent = `${modeName}: читайте вопрос ${segmentIndex + 2}`;
           showControls('Продолжить');
           return;
@@ -1854,11 +2038,12 @@
 
       function finishAll() {
         // Звуки не останавливаем: хвост countdown.mp3 и time_end.mp3 не обрываем
+        const fromCountdown = state === STATE_COUNTDOWN;
         state = STATE_DONE;
         stopTick();
         clearPulse();
         releaseWakeLock();
-        setTimerDisplay('0', 'state-done');
+        setTimerDisplay(fromCountdown ? '0' : segmentEndValue(), 'state-done');
         els.statusLabel.textContent = 'Время вышло!';
         showControls();
       }
@@ -1875,7 +2060,7 @@
           if (isLastSegment && !tenSecondsTriggered &&
               duration > TEN_SECONDS_MARK && remaining <= TEN_SECONDS_MARK) {
             tenSecondsTriggered = true;
-            if (settings.enable10SecVisual) triggerPulse();
+            if (visual10SecEnabled()) triggerPulse();
             playTenSecondsSignal();
           }
         } else if (state === STATE_PRE_COUNTDOWN) {
@@ -1933,7 +2118,7 @@
         releaseWakeLock();
         state = STATE_IDLE;
         els.statusLabel.textContent = 'Выберите тип вопроса';
-        setTimerDisplay('60', '');
+        setTimerDisplay(idleDisplayValue(), '');
         showControls();
       }
 
@@ -1943,7 +2128,13 @@
         settings[key] = value;
         saveSettings();
         if (key === 'appMode') audio.preload();
-        if (key === 'enable10SecVisual' && !value) clearPulse();
+        if (!visual10SecEnabled() &&
+            (key === 'appMode' || key === 'enable10SecVisual' || key === 'syncEnable10SecVisual')) {
+          clearPulse();
+        }
+        if (key === 'appMode' || key === 'countUp' || key === 'syncCountUp') {
+          syncTimerDisplay();
+        }
         render();
       }
 
@@ -2064,6 +2255,9 @@
       // Любой клик вне меню (в том числе по кнопкам таймера) закрывает его
       on(document, 'click', () => { if (!els.menuPanel.hidden) setMenuOpen(false); });
 
+      on(els.themeBtn, 'click', () => {
+        changeSetting('theme', settings.theme === THEME_LIGHT ? THEME_DARK : THEME_LIGHT);
+      });
       on(els.muteBtn, 'click', () => setMuted(!settings.muted));
       modeSwitchButtons.forEach((btn) => on(btn, 'click', () => {
         if (settings.appMode !== btn.dataset.mode) changeSetting('appMode', btn.dataset.mode);
@@ -2148,6 +2342,7 @@
       Object.keys(SOUNDS).forEach(buildSlot);
       audio.preload();
       render();
+      syncTimerDisplay();
 
       if (canUseSw) {
         on(navigator.serviceWorker, 'controllerchange', updateVersionInfo);
