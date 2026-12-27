@@ -624,23 +624,23 @@
             <div data-only="tournament">
               <label class="menu-check">
                 <input type="checkbox" data-setting="playTimeAtStart" />
-                <span>time.mp3 при старте</span>
+                <span>Звук старта минуты</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="playTimeOnNextSegment" />
-                <span>time.mp3 после «Продолжить»</span>
+                <span>Звук старта после «Продолжить»</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="play10Seconds" />
-                <span>10_seconds.mp3 в «Минуте»</span>
+                <span>Сигнал «10 секунд» в «Минуте»</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="play10SecondsDupletBlitz" />
-                <span>10_seconds.mp3 в дуплете/блице (последний отрезок)</span>
+                <span>Сигнал «10 секунд» в дуплете/блице (последний отрезок)</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="playTimeEnd" />
-                <span>time_end.mp3 в конце минуты</span>
+                <span>Звук конца минуты</span>
               </label>
             </div>
 
@@ -661,25 +661,8 @@
             </label>
             <label class="menu-check menu-check-sub" data-only="tournament">
               <input type="checkbox" id="optCountdownSound" data-setting="playCountdownSound" />
-              <span>Звук отсчёта (countdown.mp3)</span>
+              <span>Звук обратного отсчёта</span>
             </label>
-            <label class="menu-check">
-              <input type="checkbox" id="optCustomBeep" data-setting="useCustomBeepMp3" />
-              <span id="optCustomBeepLabel">Свой media/beep.mp3 вместо писка</span>
-            </label>
-            <div id="optCustomBeepOverrideNote" class="menu-override-note" hidden>
-              Перекрыто файлом с устройства
-            </div>
-
-            <div data-only="sync" hidden>
-              <label class="menu-check">
-                <input type="checkbox" id="optCustomEndBeep" data-setting="useCustomEndBeepMp3" />
-                <span>Свой media/long-beep.mp3 вместо длинного писка</span>
-              </label>
-              <div id="optCustomEndBeepOverrideNote" class="menu-override-note" hidden>
-                Перекрыто файлом с устройства
-              </div>
-            </div>
           </div>
         </details>
 
@@ -711,8 +694,8 @@
               <span class="menu-summary-arrow" aria-hidden="true">▾</span>
             </span>
           </summary>
-          <button id="testSoundBtn" class="menu-action" type="button">Тест звука (писк)</button>
-          <button id="testEndBeepBtn" class="menu-action" type="button" data-only="sync" hidden>Тест длинного писка</button>
+          <button id="testSoundBtn" class="menu-action" type="button">Тест короткого писка</button>
+          <button id="testEndBeepBtn" class="menu-action" type="button">Тест длинного писка</button>
           <button id="refreshCacheBtn" class="menu-action" type="button">Обновить офлайн-кэш</button>
           <label class="menu-check">
             <input type="checkbox" data-setting="showDebug" />
@@ -774,15 +757,13 @@
         syncBeep10SecDupletBlitz: true,
         enableCountdown: true,
         playCountdownSound: true,
-        useCustomBeepMp3: false,
-        useCustomEndBeepMp3: false,
         muted: false,
         showDebug: false,
       };
 
       // Все звуки приложения. Порядок задаёт порядок строк в «Своих звуковых файлах».
-      // synth — звук, для которого есть встроенный писк; файл из media/ берётся вместо него,
-      // только если включена настройка synth.fileSetting.
+      // synth — звук, для которого есть системный писк: если mp3 в папке media/ есть,
+      // используется он как звук по умолчанию; если нет — используется системный писк.
       const SOUNDS = {
         time: { file: 'time.mp3', title: 'Старт минуты', tag: 'Турнир' },
         tenSeconds: { file: '10_seconds.mp3', title: '10 секунд', tag: 'Турнир' },
@@ -792,13 +773,13 @@
           file: 'beep.mp3',
           title: 'Короткий писк',
           tag: 'Оба',
-          synth: { seconds: 0.25, fileSetting: 'useCustomBeepMp3', builtin: 'встроенный 0,25 с', name: 'короткий писк' },
+          synth: { seconds: 0.25, name: 'короткий писк' },
         },
         beepEnd: {
           file: 'long-beep.mp3',
           title: 'Длинный писк',
           tag: 'Синхрон',
-          synth: { seconds: 1.0, fileSetting: 'useCustomEndBeepMp3', builtin: 'встроенный 1 с', name: 'длинный писк' },
+          synth: { seconds: 1.0, name: 'длинный писк' },
         },
       };
 
@@ -810,7 +791,7 @@
 
       // Тихий WAV (10 мс, 8 кГц) только для старых iOS без navigator.audioSession
       const SILENT_WAV_DATA_URI =
-        'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+        'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
       const BEEP_FREQ_HZ = 880;
       const BEEP_VOLUME = 0.6;
@@ -953,10 +934,11 @@
             this.decodePromises, this.missingKeys, this.errorKeys].forEach((c) => c.delete(key));
         }
 
-        // Звук заменяется встроенным писком, а не берётся из файла
+        // Возвращает true, если для звука с системным писком нет своего файла и в папке media/ mp3 не найден
         usesSynth(key) {
           const { synth } = SOUNDS[key];
-          return !!synth && !this.customMeta.has(key) && !this.settings[synth.fileSetting];
+          if (!synth || this.customMeta.has(key)) return false;
+          return this.missingKeys.has(key) || this.errorKeys.has(key);
         }
 
         // ---------- Свои файлы ----------
@@ -982,7 +964,6 @@
           } catch {
             this.idbAvailable = false;
           } finally {
-            // не синхронно из конструктора: openCustomDb всегда асинхронен
             this.onChange();
           }
         }
@@ -1040,7 +1021,7 @@
             }
           }
           this.invalidate(key);
-          if (this.activeKeys().includes(key)) this.fetchRaw(key);
+          this.fetchRaw(key);
           this.onChange();
           return { ok: true };
         }
@@ -1065,13 +1046,15 @@
 
         activeKeys() {
           if (this.settings.appMode === MODE_SYNC) {
-            return ['beep', 'beepEnd'].filter((key) => !this.usesSynth(key));
+            return ['beep', 'beepEnd'];
           }
-          return ['time', 'tenSeconds', 'timeEnd', 'countdown', 'beep'];
+          return ['time', 'tenSeconds', 'timeEnd', 'countdown', 'beep', 'beepEnd'];
         }
 
         preload() {
-          this.idbReady.then(() => this.activeKeys().forEach((key) => this.fetchRaw(key)));
+          this.idbReady.then(() => {
+            Object.keys(SOUNDS).forEach((key) => this.fetchRaw(key));
+          });
         }
 
         decodeAllInBackground() {
@@ -1330,6 +1313,10 @@
           const buffer = await this.decodeKey(key);
           if (this.muted || token !== this.previewToken) return { ok: true };
           if (!buffer) {
+            if (SOUNDS[key].synth) {
+              this.previewSource = this.playSynth(SOUNDS[key].synth.seconds);
+              return { ok: true };
+            }
             return {
               ok: false,
               error: this.missingKeys.has(key) ? 'Файл по умолчанию не найден' : 'Ошибка декодирования файла',
@@ -1396,14 +1383,10 @@
           }
 
           (isSync ? ['beep', 'beepEnd'] : ['beep']).forEach((key) => {
-            const { file, synth } = SOUNDS[key];
+            const { synth } = SOUNDS[key];
             const custom = this.customMeta.get(key);
-            if (custom) {
-              if (this.errorKeys.has(key)) {
-                parts.push(`«${custom.name}» не декодируется — встроенный ${synth.name}`);
-              }
-            } else if (s[synth.fileSetting] && (this.missingKeys.has(key) || this.errorKeys.has(key))) {
-              parts.push(`media/${file} недоступен — встроенный ${synth.name}`);
+            if (custom && this.errorKeys.has(key)) {
+              parts.push(`«${custom.name}» не декодируется — системный ${synth.name}`);
             }
           });
 
@@ -1538,9 +1521,10 @@
           if (custom) {
             const size = formatFileSize(custom.size);
             ref.meta.textContent = `Свой: ${custom.name}${size ? ` (${size})` : ''}`;
+          } else if (synth && audio.usesSynth(key)) {
+            ref.meta.textContent = 'Системный писк';
           } else {
-            const fallback = audio.usesSynth(key) ? synth.builtin : `media/${file}`;
-            ref.meta.textContent = `По умолчанию: ${fallback}`;
+            ref.meta.textContent = `По умолчанию: media/${file}`;
           }
           ref.pickText.textContent = custom ? 'Заменить' : 'Выбрать';
           ref.resetBtn.hidden = !custom;
@@ -1566,21 +1550,10 @@
         els.modeBadgeBtn.textContent = isSync ? 'Синхрон' : 'Турнир';
         els.modeBadgeBtn.classList.toggle('is-sync', isSync);
         els.soundSettingsTitle.textContent = `Настройки звука (${isSync ? 'Синхрон' : 'Турнир'})`;
-        els.optCustomBeepLabel.textContent = isSync
-          ? 'Свой media/beep.mp3 вместо короткого писка'
-          : 'Свой media/beep.mp3 вместо писка';
 
         // Чекбоксы
         checkboxes.forEach((box) => { box.checked = !!settings[box.dataset.setting]; });
         setDisabled(els.optCountdownSound, !settings.enableCountdown, els.optCountdownSound.parentElement);
-        [
-          [els.optCustomBeep, 'beep', els.optCustomBeepOverrideNote],
-          [els.optCustomEndBeep, 'beepEnd', els.optCustomEndBeepOverrideNote],
-        ].forEach(([box, key, note]) => {
-          const overridden = audio.customMeta.has(key);
-          setDisabled(box, overridden, box.parentElement);
-          note.hidden = !overridden;
-        });
 
         // Кнопка звука и тесты
         els.muteBtn.classList.toggle('is-muted', muted);
@@ -1591,11 +1564,7 @@
         els.iconSoundOff.toggleAttribute('hidden', !muted);
 
         const off = ' (звук выключен)';
-        if (isSync) {
-          els.testSoundBtn.textContent = muted ? `Короткий писк${off}` : 'Тест короткого писка';
-        } else {
-          els.testSoundBtn.textContent = muted ? `Тест звука${off}` : 'Тест звука (писк)';
-        }
+        els.testSoundBtn.textContent = muted ? `Короткий писк${off}` : 'Тест короткого писка';
         els.testEndBeepBtn.textContent = muted ? `Длинный писк${off}` : 'Тест длинного писка';
         setDisabled(els.testSoundBtn, muted);
         setDisabled(els.testEndBeepBtn, muted);
@@ -1968,7 +1937,7 @@
       function changeSetting(key, value) {
         settings[key] = value;
         saveSettings();
-        if (['appMode', 'useCustomBeepMp3', 'useCustomEndBeepMp3'].includes(key)) audio.preload();
+        if (key === 'appMode') audio.preload();
         render();
       }
 
@@ -2110,9 +2079,7 @@
         if (settings.muted) return;
         audio.unlock();
         audio.decodeAllInBackground();
-        // в турнире эта кнопка всегда проверяет встроенный писк
-        if (settings.appMode === MODE_SYNC) audio.play('beep');
-        else audio.playSynth(SOUNDS.beep.synth.seconds);
+        audio.play('beep');
         render();
       });
 
