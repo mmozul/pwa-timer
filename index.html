@@ -615,7 +615,7 @@
 
         <details class="menu-details">
           <summary class="menu-summary">
-            <span id="soundSettingsTitle">Настройки звука (Турнир)</span>
+            <span id="soundSettingsTitle">Настройки (Турнир)</span>
             <span class="menu-summary-right">
               <span class="menu-summary-arrow" aria-hidden="true">▾</span>
             </span>
@@ -662,6 +662,10 @@
             <label class="menu-check menu-check-sub" data-only="tournament">
               <input type="checkbox" id="optCountdownSound" data-setting="playCountdownSound" />
               <span>Звук обратного отсчёта</span>
+            </label>
+            <label class="menu-check">
+              <input type="checkbox" data-setting="enable10SecVisual" />
+              <span>Визуальный эффект на 10 секунд</span>
             </label>
           </div>
         </details>
@@ -757,6 +761,7 @@
         syncBeep10SecDupletBlitz: true,
         enableCountdown: true,
         playCountdownSound: true,
+        enable10SecVisual: true,
         muted: false,
         showDebug: false,
       };
@@ -1549,7 +1554,7 @@
         modeOnlyElements.forEach((el) => { el.hidden = el.dataset.only !== settings.appMode; });
         els.modeBadgeBtn.textContent = isSync ? 'Синхрон' : 'Турнир';
         els.modeBadgeBtn.classList.toggle('is-sync', isSync);
-        els.soundSettingsTitle.textContent = `Настройки звука (${isSync ? 'Синхрон' : 'Турнир'})`;
+        els.soundSettingsTitle.textContent = `Настройки (${isSync ? 'Синхрон' : 'Турнир'})`;
 
         // Чекбоксы
         checkboxes.forEach((box) => { box.checked = !!settings[box.dataset.setting]; });
@@ -1870,7 +1875,7 @@
           if (isLastSegment && !tenSecondsTriggered &&
               duration > TEN_SECONDS_MARK && remaining <= TEN_SECONDS_MARK) {
             tenSecondsTriggered = true;
-            triggerPulse();
+            if (settings.enable10SecVisual) triggerPulse();
             playTenSecondsSignal();
           }
         } else if (state === STATE_PRE_COUNTDOWN) {
@@ -1938,6 +1943,7 @@
         settings[key] = value;
         saveSettings();
         if (key === 'appMode') audio.preload();
+        if (key === 'enable10SecVisual' && !value) clearPulse();
         render();
       }
 

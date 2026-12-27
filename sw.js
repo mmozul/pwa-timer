@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'chgk-timer-v1.11.0';
+const CACHE_NAME = 'chgk-timer-v1.11.1';
 
 // Обязательные файлы: без любого из них установка не проходит
 const APP_SHELL = [
