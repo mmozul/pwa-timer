@@ -728,7 +728,7 @@
       </div>
     </div>
 
-    <div id="statusLabel" class="status">Выберите режим</div>
+    <div id="statusLabel" class="status">Выберите тип вопроса</div>
 
     <div class="timer-wrap">
       <div id="timerLabel" class="timer">60</div>
@@ -1958,7 +1958,7 @@
         audio.stopAll(false);
         releaseWakeLock();
         state = STATE_IDLE;
-        els.statusLabel.textContent = 'Выберите режим';
+        els.statusLabel.textContent = 'Выберите тип вопроса';
         setTimerDisplay('60', '');
         showControls();
       }
