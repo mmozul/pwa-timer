@@ -382,23 +382,6 @@
       flex-shrink: 0;
     }
 
-    .duration-reset-btn {
-      margin-left: auto;
-      height: 36px;
-      padding: 0 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--count-bg);
-      border: 1px solid var(--count-border);
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .duration-reset-btn:active { background: var(--menu-hover); }
-
     .duration-hint {
       font-size: 12px;
       color: var(--subtle);
@@ -414,22 +397,6 @@
     }
 
     .modus-body { padding: 2px 2px 4px; }
-
-    .menu-subtitle {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--subtle);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 6px 6px 4px;
-    }
-
-    .menu-subsep {
-      height: 1px;
-      background: var(--menu-border);
-      opacity: 0.7;
-      margin: 8px 4px 4px;
-    }
 
     .modus-create-btn {
       appearance: none;
@@ -1049,27 +1016,13 @@
 
         <details id="modusDetails" class="menu-details">
           <summary class="menu-summary">
-            <span>Настройки модуса отсчёта</span>
+            <span>Собственные модусы</span>
             <span class="menu-summary-right">
               <span id="modusSummaryBadge" class="menu-summary-count" hidden></span>
               <span class="menu-summary-arrow" aria-hidden="true">▾</span>
             </span>
           </summary>
           <div class="sound-settings-body modus-body">
-            <div class="menu-subtitle">Длительность вопроса (общая)</div>
-            <div class="duration-row">
-              <button id="baseStepDown" class="duration-stepper" type="button" aria-label="Уменьшить длительность">−</button>
-              <input id="baseSecondsInput" class="duration-input" type="number" min="6" max="600" step="1" inputmode="numeric" value="60" aria-label="Длительность вопроса в секундах" />
-              <button id="baseStepUp" class="duration-stepper" type="button" aria-label="Увеличить длительность">+</button>
-              <span class="duration-unit">сек.</span>
-              <button id="resetBaseSecondsBtn" class="duration-reset-btn" type="button" hidden>60 с</button>
-            </div>
-            <div id="durationBreakdown" class="duration-hint">Дуплет: 2×30 с • Блиц: 3×20 с • Отсчёт: 10 с</div>
-            <div id="durationRoundNote" class="duration-round-note" hidden>Округлено (для точного деления кратное 6)</div>
-
-            <div class="menu-subsep"></div>
-            <div class="menu-subtitle">Собственные модусы (до 3)</div>
-
             <div id="customModusList" class="modus-list" hidden></div>
 
             <button id="openCustomModusBtn" class="modus-create-btn" type="button">Создать собственный модус</button>
@@ -1134,11 +1087,11 @@
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="play10Seconds" />
-                <span id="lblPlay10Sec">Сигнал «10 секунд» в «Минуте»</span>
+                <span>Сигнал «10 секунд» в «Минуте»</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="play10SecondsDupletBlitz" />
-                <span id="lblPlay10SecDB">Сигнал «10 секунд» в дуплете/блице (последний отрезок)</span>
+                <span>Сигнал «10 секунд» в дуплете/блице (последний отрезок)</span>
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="playTimeEnd" />
@@ -1153,13 +1106,13 @@
               </label>
               <label class="menu-check">
                 <input type="checkbox" data-setting="syncBeep10SecDupletBlitz" />
-                <span id="lblSyncBeep10SecDB">Писк на 10 сек. в дуплете/блице (последний отрезок)</span>
+                <span>Писк на 10 сек. в дуплете/блице (последний отрезок)</span>
               </label>
             </div>
 
             <label class="menu-check">
               <input type="checkbox" data-setting="enableCountdown" />
-              <span id="lblCountdown">Обратный отсчёт 10 → 0</span>
+              <span>Обратный отсчёт 10 → 0</span>
             </label>
             <label class="menu-check menu-check-sub" data-only="tournament">
               <input type="checkbox" id="optCountdownSound" data-setting="playCountdownSound" />
@@ -1167,19 +1120,19 @@
             </label>
             <label class="menu-check" data-only="tournament">
               <input type="checkbox" data-setting="enable10SecVisual" />
-              <span id="lblVisual10Sec">Визуальный эффект на 10 секунд</span>
+              <span>Визуальный эффект на 10 секунд</span>
             </label>
             <label class="menu-check" data-only="sync" hidden>
               <input type="checkbox" data-setting="syncEnable10SecVisual" />
-              <span id="lblSyncVisual10Sec">Визуальный эффект на 10 секунд</span>
+              <span>Визуальный эффект на 10 секунд</span>
             </label>
             <label class="menu-check" data-only="tournament">
               <input type="checkbox" data-setting="countUp" />
-              <span id="lblCountUp">Прямой отсчёт (0 → 60)</span>
+              <span>Прямой отсчёт (0 → 60)</span>
             </label>
             <label class="menu-check" data-only="sync" hidden>
               <input type="checkbox" data-setting="syncCountUp" />
-              <span id="lblSyncCountUp">Прямой отсчёт (0 → 60)</span>
+              <span>Прямой отсчёт (0 → 60)</span>
             </label>
           </div>
         </details>
@@ -1237,18 +1190,9 @@
 
     <div class="controls">
       <div id="modeButtons" class="btn-group modes">
-        <button class="btn btn-mode btn-wide" type="button" data-question="full">
-          <span class="btn-main">Минута</span>
-          <span class="btn-sub" hidden></span>
-        </button>
-        <button class="btn btn-mode" type="button" data-question="half">
-          <span class="btn-main">Дуплет</span>
-          <span class="btn-sub" hidden></span>
-        </button>
-        <button class="btn btn-mode" type="button" data-question="third">
-          <span class="btn-main">Блиц</span>
-          <span class="btn-sub" hidden></span>
-        </button>
+        <button class="btn btn-mode btn-wide" type="button" data-question="full">Минута</button>
+        <button class="btn btn-mode" type="button" data-question="half">Дуплет</button>
+        <button class="btn btn-mode" type="button" data-question="third">Блиц</button>
         <div id="customModeButtons" class="custom-mode-buttons" data-count="0" hidden></div>
       </div>
 
@@ -1276,9 +1220,13 @@
       const THEME_DARK = 'dark';
       const THEME_LIGHT = 'light';
 
-      const DEFAULT_BASE_SECONDS = 60;
-      const MIN_BASE_SECONDS = 6;
-      const MAX_BASE_SECONDS = 600;
+      const STANDARD_QUESTION_SECONDS = 60;
+      const STANDARD_COUNTDOWN_SECONDS = 10;
+      const STANDARD_MODES = {
+        full: { name: 'Минута', segments: [60] },
+        half: { name: 'Дуплет', segments: [30, 30] },
+        third: { name: 'Блиц', segments: [20, 20, 20] },
+      };
 
       const MAX_CUSTOM_MODUSES = 3;
       const DEFAULT_CUSTOM_INTERVALS = [40, 10, 10];
@@ -1293,7 +1241,6 @@
       const DEFAULT_SETTINGS = {
         appMode: MODE_TOURNAMENT,
         theme: THEME_DARK,
-        baseSeconds: DEFAULT_BASE_SECONDS,
         customModuses: [],
         playTimeAtStart: true,
         playTimeOnNextSegment: false,
@@ -1347,7 +1294,6 @@
       const BEEP_FREQ_HZ = 880;
       const BEEP_VOLUME = 0.6;
 
-      const PRE_COUNTDOWN_MARK_FALLBACK = 10;
       const PRE_COUNTDOWN_FALLBACK_SEC = 2;
       const PRE_COUNTDOWN_MAX_SEC = 15;
       const TICK_MS = 40;
@@ -1365,23 +1311,6 @@
       const noop = () => {};
 
       // ================= Настройки =================
-
-      function normalizeBaseSeconds(value) {
-        const num = Math.round(Number(value));
-        if (!Number.isFinite(num) || num <= 0) return DEFAULT_BASE_SECONDS;
-        return Math.min(MAX_BASE_SECONDS, Math.max(MIN_BASE_SECONDS, num));
-      }
-
-      function getDurations(base = settings.baseSeconds) {
-        const full = normalizeBaseSeconds(base);
-        return {
-          full,
-          half: Math.max(1, Math.round(full / 2)),
-          third: Math.max(1, Math.round(full / 3)),
-          sixth: Math.max(1, Math.round(full / 6)),
-          exact: full % 6 === 0,
-        };
-      }
 
       function normalizeCustomSeconds(value) {
         const num = Math.round(Number(value));
@@ -1437,7 +1366,7 @@
           const merged = { ...DEFAULT_SETTINGS, ...saved };
           if (merged.appMode !== MODE_SYNC) merged.appMode = MODE_TOURNAMENT;
           if (merged.theme !== THEME_LIGHT) merged.theme = THEME_DARK;
-          merged.baseSeconds = normalizeBaseSeconds(merged.baseSeconds);
+          delete merged.baseSeconds;
           // Миграция с единственного customModus на массив customModuses (до 3)
           if (saved && Array.isArray(saved.customModuses)) {
             merged.customModuses = saved.customModuses
@@ -2527,16 +2456,9 @@
       function renderCustomModus() {
         const list = settings.customModuses;
         const count = list.length;
-        const dur = getDurations();
-        const isDefaultLen = dur.full === DEFAULT_BASE_SECONDS;
 
-        // Компактный индикатор в заголовке «Настройки модуса отсчёта»
-        const customLabel = count === 1 ? 'свой' : count > 1 ? `своих: ${count}` : '';
-        let badge = '';
-        if (!isDefaultLen && customLabel) badge = `${dur.full} с • ${customLabel}`;
-        else if (!isDefaultLen) badge = `${dur.full} с`;
-        else if (customLabel) badge = customLabel;
-        setOptionalText(els.modusSummaryBadge, badge);
+        // Компактный индикатор в заголовке «Собственные модусы»
+        setOptionalText(els.modusSummaryBadge, count > 0 ? `${count}/${MAX_CUSTOM_MODUSES}` : '');
 
         // Состояние блока в меню
         els.customModusList.hidden = customEditorOpen || count === 0;
@@ -2580,45 +2502,6 @@
         els.modeBadgeBtn.textContent = isSync ? 'Синхрон' : 'Турнир';
         els.modeBadgeBtn.classList.toggle('is-sync', isSync);
         els.soundSettingsTitle.textContent = `Настройки (${isSync ? 'Синхрон' : 'Турнир'})`;
-
-        // Длительность вопроса (общая) и производные интервалы N/2, N/3, N/6
-        const dur = getDurations();
-        const isDefaultLen = dur.full === DEFAULT_BASE_SECONDS;
-        if (document.activeElement !== els.baseSecondsInput) {
-          els.baseSecondsInput.value = String(dur.full);
-        }
-        setDisabled(els.baseStepDown, dur.full <= MIN_BASE_SECONDS);
-        setDisabled(els.baseStepUp, dur.full >= MAX_BASE_SECONDS);
-        els.resetBaseSecondsBtn.hidden = isDefaultLen;
-        els.durationBreakdown.textContent =
-          `Дуплет: 2×${dur.half} с • Блиц: 3×${dur.third} с • Отсчёт: ${dur.sixth} с`;
-        els.durationRoundNote.hidden = dur.exact;
-
-        const markLabel = dur.sixth === 10 ? '10 секунд' : `${dur.sixth} сек.`;
-        els.lblPlay10Sec.textContent = isDefaultLen
-          ? 'Сигнал «10 секунд» в «Минуте»'
-          : `Сигнал «${dur.sixth} сек.» в основном вопросе`;
-        els.lblPlay10SecDB.textContent = `Сигнал «${markLabel}» в дуплете/блице (последний отрезок)`;
-        els.lblSyncBeep10SecDB.textContent = `Писк на ${dur.sixth} сек. в дуплете/блице (последний отрезок)`;
-        els.lblCountdown.textContent = `Обратный отсчёт ${dur.sixth} → 0`;
-        els.lblVisual10Sec.textContent = `Визуальный эффект на ${markLabel}`;
-        els.lblSyncVisual10Sec.textContent = `Визуальный эффект на ${markLabel}`;
-        els.lblCountUp.textContent = `Прямой отсчёт (0 → ${dur.full})`;
-        els.lblSyncCountUp.textContent = `Прямой отсчёт (0 → ${dur.full})`;
-
-        const btnMeta = {
-          full: { main: isDefaultLen ? 'Минута' : 'Вопрос', sub: isDefaultLen ? '' : `${dur.full} с` },
-          half: { main: 'Дуплет', sub: isDefaultLen ? '' : `2×${dur.half} с` },
-          third: { main: 'Блиц', sub: isDefaultLen ? '' : `3×${dur.third} с` },
-        };
-        questionButtons.forEach((btn) => {
-          const info = btnMeta[btn.dataset.question];
-          if (!info) return;
-          btn.querySelector('.btn-main').textContent = info.main;
-          const subEl = btn.querySelector('.btn-sub');
-          subEl.textContent = info.sub;
-          subEl.hidden = !info.sub;
-        });
 
         // Чекбоксы
         checkboxes.forEach((box) => { box.checked = !!settings[box.dataset.setting]; });
@@ -2751,9 +2634,9 @@
       let segments = [];
       let segmentIndex = 0;
       let tenSecondsTriggered = false;
-      let activeSixth = PRE_COUNTDOWN_MARK_FALLBACK; // N/6, фиксируется на время запуска
+      let activeSixth = STANDARD_COUNTDOWN_SECONDS; // фиксируется на время запуска (10 с для стандартных, N/6 для своих)
       let activeCustomPlayTenSec = null; // boolean для собственного модуса, null для стандартных
-      let duration = DEFAULT_BASE_SECONDS; // длительность текущей фазы, с
+      let duration = STANDARD_QUESTION_SECONDS; // длительность текущей фазы, с
       let phaseStartedAt = 0; // сдвигается вперёд на время пауз
       let pausedAt = 0;
       let runToken = 0; // меняется при старте и сбросе: отменяет всё отложенное
@@ -2786,7 +2669,7 @@
       const segmentEndValue = () =>
         countUpEnabled() ? String(segments[segmentIndex] || duration) : '0';
 
-      const idleDisplayValue = () => (countUpEnabled() ? '0' : String(getDurations().full));
+      const idleDisplayValue = () => (countUpEnabled() ? '0' : String(STANDARD_QUESTION_SECONDS));
 
       function clearPulse() {
         els.timerLabel.classList.remove('pulse-10');
@@ -2863,7 +2746,7 @@
         startTick();
       }
 
-      function startMode(name, segs, sixth = getDurations().sixth, customPlayTenSec = null) {
+      function startMode(name, segs, sixth = STANDARD_COUNTDOWN_SECONDS, customPlayTenSec = null) {
         audio.unlock();
         audio.decodeAllInBackground();
         runToken += 1;
@@ -3057,7 +2940,7 @@
             (key === 'appMode' || key === 'enable10SecVisual' || key === 'syncEnable10SecVisual')) {
           clearPulse();
         }
-        if (key === 'appMode' || key === 'countUp' || key === 'syncCountUp' || key === 'baseSeconds') {
+        if (key === 'appMode' || key === 'countUp' || key === 'syncCountUp') {
           syncTimerDisplay();
         }
         render();
@@ -3219,49 +3102,6 @@
 
       on(els.refreshCacheBtn, 'click', refreshCache);
 
-      function applyBaseSeconds(raw, syncInput = true) {
-        const next = normalizeBaseSeconds(raw);
-        if (syncInput) els.baseSecondsInput.value = String(next);
-        if (settings.baseSeconds !== next) {
-          changeSetting('baseSeconds', next);
-        } else if (syncInput) {
-          render();
-        }
-      }
-
-      on(els.baseSecondsInput, 'input', () => {
-        const raw = els.baseSecondsInput.value.trim();
-        if (!raw) return;
-        const parsed = Math.round(Number(raw));
-        if (Number.isFinite(parsed) && parsed >= MIN_BASE_SECONDS && parsed <= MAX_BASE_SECONDS) {
-          if (settings.baseSeconds !== parsed) changeSetting('baseSeconds', parsed);
-        }
-      });
-
-      on(els.baseSecondsInput, 'change', () => applyBaseSeconds(els.baseSecondsInput.value, true));
-      on(els.baseSecondsInput, 'blur', () => applyBaseSeconds(els.baseSecondsInput.value, true));
-      on(els.baseSecondsInput, 'keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          applyBaseSeconds(els.baseSecondsInput.value, true);
-          els.baseSecondsInput.blur();
-        }
-      });
-
-      on(els.baseStepDown, 'click', () => {
-        const cur = getDurations().full;
-        const next = cur % 6 === 0 ? cur - 6 : Math.floor(cur / 6) * 6;
-        applyBaseSeconds(Math.max(MIN_BASE_SECONDS, next), true);
-      });
-
-      on(els.baseStepUp, 'click', () => {
-        const cur = getDurations().full;
-        const next = cur % 6 === 0 ? cur + 6 : Math.ceil(cur / 6) * 6;
-        applyBaseSeconds(Math.min(MAX_BASE_SECONDS, next), true);
-      });
-
-      on(els.resetBaseSecondsBtn, 'click', () => applyBaseSeconds(DEFAULT_BASE_SECONDS, true));
-
       on(els.openCustomModusBtn, 'click', () => openCustomEditor(null));
       on(els.cancelCustomModusBtn, 'click', closeCustomEditor);
       on(els.saveCustomModusBtn, 'click', saveCustomModus);
@@ -3307,13 +3147,9 @@
       on(els.customCountUp, 'click', () => setCustomDraftCount(customDraftIntervals.length + 1, true));
 
       questionButtons.forEach((btn) => on(btn, 'click', () => {
-        const d = getDurations();
-        const kind = btn.dataset.question;
-        const segs = kind === 'half' ? [d.half, d.half]
-          : kind === 'third' ? [d.third, d.third, d.third]
-            : [d.full];
-        const label = btn.querySelector('.btn-main').textContent;
-        startMode(label, segs, d.sixth);
+        const mode = STANDARD_MODES[btn.dataset.question];
+        if (!mode) return;
+        startMode(mode.name, [...mode.segments], STANDARD_COUNTDOWN_SECONDS);
       }));
 
       // Кнопки собственных модусов создаются и привязываются в renderCustomModeButtons()
