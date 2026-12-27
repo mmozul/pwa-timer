@@ -37,6 +37,8 @@
       --icon-active-bg: #1e293b;
       --mode-bg: #2563eb;
       --mode-active: #1d4ed8;
+      --custom-mode-bg: #0f766e;
+      --custom-mode-active: #115e59;
       --action-bg: #334155;
       --action-active: #475569;
       --reset-bg: #7f1d1d;
@@ -86,6 +88,8 @@
       --icon-active-bg: #cfe2f5;
       --mode-bg: #2667b8;
       --mode-active: #1e5294;
+      --custom-mode-bg: #0f766e;
+      --custom-mode-active: #115e59;
       --action-bg: #415c76;
       --action-active: #31475d;
       --reset-bg: #b42336;
@@ -409,6 +413,142 @@
       line-height: 1.3;
     }
 
+    .modus-body { padding: 2px 2px 4px; }
+
+    .menu-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 6px 4px;
+    }
+
+    .menu-subsep {
+      height: 1px;
+      background: var(--menu-border);
+      opacity: 0.7;
+      margin: 8px 4px 4px;
+    }
+
+    .modus-create-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--count-bg);
+      border: 1px solid var(--count-border);
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .modus-create-btn:active { background: var(--menu-hover); }
+
+    .modus-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .modus-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .modus-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+
+    .modus-text-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--idle);
+      background: var(--slot-btn-bg);
+      border: 1px solid var(--menu-border);
+      border-radius: 8px;
+    }
+
+    .modus-text-input::placeholder {
+      color: var(--subtle);
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .modus-text-input:focus-visible {
+      outline: 2px solid var(--checkbox-accent);
+      outline-offset: 1px;
+    }
+
+    .modus-row-tight { padding: 0; }
+
+    .modus-intervals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modus-interval-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .modus-interval-label {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--idle);
+      white-space: nowrap;
+    }
+
+    .modus-interval-row .duration-stepper {
+      width: 34px;
+      height: 34px;
+      font-size: 17px;
+    }
+
+    .modus-interval-row .duration-input {
+      width: 60px;
+      height: 34px;
+      padding: 0 6px;
+      font-size: 16px;
+    }
+
+    .modus-interval-row .duration-unit {
+      font-size: 13px;
+      width: 14px;
+      text-align: center;
+    }
+
+    .modus-preview {
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modus-editor-actions { margin-top: 2px; }
+
+    .modus-save-btn {
+      color: #ffffff;
+      background: var(--mode-bg);
+      border-color: var(--mode-bg);
+    }
+
+    .modus-save-btn:active:not(:disabled) { background: var(--mode-active); }
+
+    .modus-editor .sound-slot-err { margin-top: 0; }
+
     .menu-check {
       display: flex;
       align-items: center;
@@ -712,10 +852,17 @@
     .btn-group.modes .btn-wide { grid-column: 1 / -1; }
     .btn-group.active { grid-template-columns: 1fr; }
 
-    /* Широкий экран: все кнопки в один ряд */
+    /* Широкий экран: основные кнопки в один ряд, свой модус — компактной полосой под ними */
     @media (min-width: 561px) {
       .btn-group.modes { grid-template-columns: repeat(3, 1fr); }
       .btn-group.modes .btn-wide { grid-column: auto; }
+      .btn-group.modes .btn-custom {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        padding: 13px 18px;
+      }
       .btn-group.active {
         grid-template-columns: repeat(2, 1fr);
         max-width: 460px;
@@ -750,6 +897,12 @@
     .btn:active { transform: scale(0.98); }
     .btn-mode { background: var(--mode-bg); }
     .btn-mode:active { background: var(--mode-active); }
+    .btn-custom { background: var(--custom-mode-bg); }
+    .btn-custom:active { background: var(--custom-mode-active); }
+    .btn-custom .btn-sub {
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
     .btn-action { background: var(--action-bg); }
     .btn-action:active { background: var(--action-active); }
     .btn-reset { background: var(--reset-bg); }
@@ -775,6 +928,7 @@
 
     @media (max-height: 500px) {
       .btn { padding: 11px 14px; }
+      .btn-group.modes .btn-custom { padding: 9px 14px; }
       .btn-group { gap: 8px; }
       .status {
         font-size: 18px;
@@ -830,16 +984,74 @@
         </div>
         <div class="menu-sep"></div>
 
-        <div class="menu-title">Длительность вопроса (общая)</div>
-        <div class="duration-row">
-          <button id="baseStepDown" class="duration-stepper" type="button" aria-label="Уменьшить длительность">−</button>
-          <input id="baseSecondsInput" class="duration-input" type="number" min="6" max="600" step="1" inputmode="numeric" value="60" aria-label="Длительность вопроса в секундах" />
-          <button id="baseStepUp" class="duration-stepper" type="button" aria-label="Увеличить длительность">+</button>
-          <span class="duration-unit">сек.</span>
-          <button id="resetBaseSecondsBtn" class="duration-reset-btn" type="button" hidden>60 с</button>
-        </div>
-        <div id="durationBreakdown" class="duration-hint">Дуплет: 2×30 с • Блиц: 3×20 с • Отсчёт: 10 с</div>
-        <div id="durationRoundNote" class="duration-round-note" hidden>Округлено (для точного деления кратное 6)</div>
+        <details id="modusDetails" class="menu-details">
+          <summary class="menu-summary">
+            <span>Настройки модуса отсчёта</span>
+            <span class="menu-summary-right">
+              <span id="modusSummaryBadge" class="menu-summary-count" hidden></span>
+              <span class="menu-summary-arrow" aria-hidden="true">▾</span>
+            </span>
+          </summary>
+          <div class="sound-settings-body modus-body">
+            <div class="menu-subtitle">Длительность вопроса (общая)</div>
+            <div class="duration-row">
+              <button id="baseStepDown" class="duration-stepper" type="button" aria-label="Уменьшить длительность">−</button>
+              <input id="baseSecondsInput" class="duration-input" type="number" min="6" max="600" step="1" inputmode="numeric" value="60" aria-label="Длительность вопроса в секундах" />
+              <button id="baseStepUp" class="duration-stepper" type="button" aria-label="Увеличить длительность">+</button>
+              <span class="duration-unit">сек.</span>
+              <button id="resetBaseSecondsBtn" class="duration-reset-btn" type="button" hidden>60 с</button>
+            </div>
+            <div id="durationBreakdown" class="duration-hint">Дуплет: 2×30 с • Блиц: 3×20 с • Отсчёт: 10 с</div>
+            <div id="durationRoundNote" class="duration-round-note" hidden>Округлено (для точного деления кратное 6)</div>
+
+            <div class="menu-subsep"></div>
+            <div class="menu-subtitle">Собственный модус</div>
+
+            <button id="openCustomModusBtn" class="modus-create-btn" type="button">Создать собственный модус</button>
+
+            <div id="customModusCard" class="sound-slot is-custom" hidden>
+              <div class="sound-slot-head">
+                <span id="customModusCardName" class="sound-slot-title"></span>
+                <span id="customModusCardTag" class="sound-slot-tag"></span>
+              </div>
+              <div id="customModusCardMeta" class="sound-slot-meta"></div>
+              <div class="sound-slot-actions">
+                <button id="editCustomModusBtn" class="slot-btn" type="button">Изменить</button>
+                <button id="deleteCustomModusBtn" class="slot-btn slot-btn-danger" type="button">Удалить</button>
+              </div>
+            </div>
+
+            <div id="customModusEditor" class="sound-slot modus-editor" hidden>
+              <label class="modus-field">
+                <span class="modus-label">Название модуса</span>
+                <input id="customModusNameInput" class="modus-text-input" type="text" maxlength="24" autocomplete="off" placeholder="Например: Суперблиц" />
+              </label>
+
+              <div class="modus-field">
+                <span class="modus-label">Количество интервалов</span>
+                <div class="duration-row modus-row-tight">
+                  <button id="customCountDown" class="duration-stepper" type="button" aria-label="Меньше интервалов">−</button>
+                  <input id="customCountInput" class="duration-input" type="number" min="1" max="10" step="1" inputmode="numeric" value="3" aria-label="Количество интервалов" />
+                  <button id="customCountUp" class="duration-stepper" type="button" aria-label="Больше интервалов">+</button>
+                  <span class="duration-unit">из 10</span>
+                </div>
+              </div>
+
+              <div class="modus-field">
+                <span class="modus-label">Длина каждого интервала (сек.)</span>
+                <div id="customIntervalsList" class="modus-intervals-list"></div>
+              </div>
+
+              <div id="customModusPreview" class="duration-hint modus-preview"></div>
+              <div id="customModusError" class="sound-slot-err" hidden></div>
+
+              <div class="sound-slot-actions modus-editor-actions">
+                <button id="saveCustomModusBtn" class="slot-btn modus-save-btn" type="button">Сохранить</button>
+                <button id="cancelCustomModusBtn" class="slot-btn" type="button">Отмена</button>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="menu-sep"></div>
 
         <details class="menu-details">
@@ -976,6 +1188,10 @@
           <span class="btn-main">Блиц</span>
           <span class="btn-sub" hidden></span>
         </button>
+        <button id="customModeBtn" class="btn btn-mode btn-custom btn-wide" type="button" hidden>
+          <span id="customModeBtnMain" class="btn-main"></span>
+          <span id="customModeBtnSub" class="btn-sub"></span>
+        </button>
       </div>
 
       <div id="activeButtons" class="btn-group active" hidden>
@@ -1006,10 +1222,19 @@
       const MIN_BASE_SECONDS = 6;
       const MAX_BASE_SECONDS = 600;
 
+      const DEFAULT_CUSTOM_INTERVALS = [40, 10, 10];
+      const MIN_CUSTOM_INTERVALS = 1;
+      const MAX_CUSTOM_INTERVALS = 10;
+      const MIN_CUSTOM_SECONDS = 1;
+      const MAX_CUSTOM_SECONDS = 600;
+      const CUSTOM_STEP_SECONDS = 5;
+      const MAX_CUSTOM_NAME_LENGTH = 24;
+
       const DEFAULT_SETTINGS = {
         appMode: MODE_TOURNAMENT,
         theme: THEME_DARK,
         baseSeconds: DEFAULT_BASE_SECONDS,
+        customModus: null,
         playTimeAtStart: true,
         playTimeOnNextSegment: false,
         play10Seconds: true,
@@ -1098,6 +1323,48 @@
         };
       }
 
+      function normalizeCustomSeconds(value) {
+        const num = Math.round(Number(value));
+        if (!Number.isFinite(num) || num <= 0) return null;
+        return Math.min(MAX_CUSTOM_SECONDS, Math.max(MIN_CUSTOM_SECONDS, num));
+      }
+
+      function normalizeCustomModus(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const name = typeof raw.name === 'string'
+          ? raw.name.trim().slice(0, MAX_CUSTOM_NAME_LENGTH)
+          : '';
+        if (!name || !Array.isArray(raw.intervals)) return null;
+        const intervals = raw.intervals
+          .slice(0, MAX_CUSTOM_INTERVALS)
+          .map(normalizeCustomSeconds)
+          .filter((v) => v !== null);
+        if (intervals.length < MIN_CUSTOM_INTERVALS) return null;
+        return { name, intervals };
+      }
+
+      function getCustomModusMeta(modus) {
+        const total = modus.intervals.reduce((sum, sec) => sum + sec, 0);
+        return {
+          total,
+          sixth: Math.max(1, Math.round(total / 6)),
+          count: modus.intervals.length,
+        };
+      }
+
+      function formatIntervals(intervals, sep = '+') {
+        return intervals.length === 1 ? `${intervals[0]} с` : `${intervals.join(sep)} с`;
+      }
+
+      function pluralRu(n, one, few, many) {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 14) return many;
+        if (mod10 === 1) return one;
+        if (mod10 >= 2 && mod10 <= 4) return few;
+        return many;
+      }
+
       function loadSettings() {
         try {
           const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
@@ -1105,6 +1372,7 @@
           if (merged.appMode !== MODE_SYNC) merged.appMode = MODE_TOURNAMENT;
           if (merged.theme !== THEME_LIGHT) merged.theme = THEME_DARK;
           merged.baseSeconds = normalizeBaseSeconds(merged.baseSeconds);
+          merged.customModus = normalizeCustomModus(merged.customModus);
           // Миграция со старой общей настройки enable10SecVisual
           if (saved && typeof saved === 'object' &&
               !Object.prototype.hasOwnProperty.call(saved, 'syncEnable10SecVisual') &&
@@ -1825,6 +2093,245 @@
         });
       }
 
+      // ---------- Собственный модус ----------
+
+      let customEditorOpen = false;
+      let customDraftIntervals = [];
+      let customEditorError = '';
+      let deleteCustomTimer = null;
+
+      function disarmDeleteCustom() {
+        clearTimeout(deleteCustomTimer);
+        deleteCustomTimer = null;
+        els.deleteCustomModusBtn.textContent = 'Удалить';
+      }
+
+      function updateCustomEditorPreview() {
+        const count = customDraftIntervals.length;
+        setDisabled(els.customCountDown, count <= MIN_CUSTOM_INTERVALS);
+        setDisabled(els.customCountUp, count >= MAX_CUSTOM_INTERVALS);
+        if (document.activeElement !== els.customCountInput) {
+          els.customCountInput.value = String(count);
+        }
+        const total = customDraftIntervals.reduce((sum, s) => sum + s, 0);
+        const sixth = Math.max(1, Math.round(total / 6));
+        els.customModusPreview.textContent =
+          `Всего: ${total} с (${formatIntervals(customDraftIntervals, ' + ')}) • Отсчёт: ${sixth} с`;
+        setOptionalText(els.customModusError, customEditorError);
+      }
+
+      function buildCustomIntervalRows() {
+        els.customIntervalsList.innerHTML = '';
+        customDraftIntervals.forEach((sec, idx) => {
+          const row = document.createElement('div');
+          row.className = 'modus-interval-row';
+
+          const label = document.createElement('span');
+          label.className = 'modus-interval-label';
+          label.textContent = `Интервал ${idx + 1}`;
+
+          const btnDown = document.createElement('button');
+          btnDown.className = 'duration-stepper';
+          btnDown.type = 'button';
+          btnDown.textContent = '−';
+          btnDown.setAttribute('aria-label', `Уменьшить интервал ${idx + 1}`);
+
+          const input = document.createElement('input');
+          input.className = 'duration-input';
+          input.type = 'number';
+          input.min = String(MIN_CUSTOM_SECONDS);
+          input.max = String(MAX_CUSTOM_SECONDS);
+          input.step = '1';
+          input.inputMode = 'numeric';
+          input.value = String(sec);
+          input.dataset.intervalIndex = String(idx);
+          input.setAttribute('aria-label', `Интервал ${idx + 1} в секундах`);
+
+          const btnUp = document.createElement('button');
+          btnUp.className = 'duration-stepper';
+          btnUp.type = 'button';
+          btnUp.textContent = '+';
+          btnUp.setAttribute('aria-label', `Увеличить интервал ${idx + 1}`);
+
+          const unit = document.createElement('span');
+          unit.className = 'duration-unit';
+          unit.textContent = 'с';
+
+          const syncSteppers = (val) => {
+            setDisabled(btnDown, val <= MIN_CUSTOM_SECONDS);
+            setDisabled(btnUp, val >= MAX_CUSTOM_SECONDS);
+          };
+
+          const setVal = (val, syncInput = true) => {
+            const next = Math.min(MAX_CUSTOM_SECONDS, Math.max(MIN_CUSTOM_SECONDS, val));
+            customDraftIntervals[idx] = next;
+            if (syncInput) input.value = String(next);
+            customEditorError = '';
+            syncSteppers(next);
+            updateCustomEditorPreview();
+          };
+
+          const parseLive = (raw) => {
+            const trimmed = raw.trim().replace(',', '.');
+            if (!trimmed) return null;
+            const parsed = Math.round(Number(trimmed));
+            if (!Number.isFinite(parsed) || parsed < MIN_CUSTOM_SECONDS || parsed > MAX_CUSTOM_SECONDS) {
+              return null;
+            }
+            return parsed;
+          };
+
+          on(btnDown, 'click', () => {
+            const cur = customDraftIntervals[idx];
+            const next = cur % CUSTOM_STEP_SECONDS === 0
+              ? cur - CUSTOM_STEP_SECONDS
+              : Math.floor(cur / CUSTOM_STEP_SECONDS) * CUSTOM_STEP_SECONDS;
+            setVal(next, true);
+          });
+
+          on(btnUp, 'click', () => {
+            const cur = customDraftIntervals[idx];
+            const next = cur % CUSTOM_STEP_SECONDS === 0
+              ? cur + CUSTOM_STEP_SECONDS
+              : Math.ceil(cur / CUSTOM_STEP_SECONDS) * CUSTOM_STEP_SECONDS;
+            setVal(next, true);
+          });
+
+          on(input, 'input', () => {
+            const parsed = parseLive(input.value);
+            if (parsed !== null) {
+              customDraftIntervals[idx] = parsed;
+              customEditorError = '';
+              syncSteppers(parsed);
+              updateCustomEditorPreview();
+            }
+          });
+
+          const commitInput = () => {
+            const normalized = normalizeCustomSeconds(input.value.trim().replace(',', '.'));
+            setVal(normalized !== null ? normalized : customDraftIntervals[idx], true);
+          };
+
+          on(input, 'change', commitInput);
+          on(input, 'blur', commitInput);
+          on(input, 'keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitInput();
+              input.blur();
+            }
+          });
+
+          syncSteppers(sec);
+          row.append(label, btnDown, input, btnUp, unit);
+          els.customIntervalsList.appendChild(row);
+        });
+      }
+
+      function setCustomDraftCount(rawCount, syncInput = true) {
+        const parsed = Math.round(Number(rawCount));
+        const nextCount = Number.isFinite(parsed)
+          ? Math.min(MAX_CUSTOM_INTERVALS, Math.max(MIN_CUSTOM_INTERVALS, parsed))
+          : customDraftIntervals.length;
+        if (syncInput) els.customCountInput.value = String(nextCount);
+        if (nextCount === customDraftIntervals.length) {
+          updateCustomEditorPreview();
+          return;
+        }
+        if (nextCount > customDraftIntervals.length) {
+          const fill = customDraftIntervals[customDraftIntervals.length - 1] || 10;
+          while (customDraftIntervals.length < nextCount) customDraftIntervals.push(fill);
+        } else {
+          customDraftIntervals = customDraftIntervals.slice(0, nextCount);
+        }
+        customEditorError = '';
+        buildCustomIntervalRows();
+        updateCustomEditorPreview();
+      }
+
+      function openCustomEditor() {
+        disarmDeleteCustom();
+        const saved = settings.customModus;
+        els.customModusNameInput.value = saved ? saved.name : '';
+        customDraftIntervals = saved ? [...saved.intervals] : [...DEFAULT_CUSTOM_INTERVALS];
+        customEditorError = '';
+        customEditorOpen = true;
+        buildCustomIntervalRows();
+        renderCustomModus();
+        if (finePointer && finePointer.matches) {
+          els.customModusNameInput.focus({ preventScroll: true });
+        }
+      }
+
+      function closeCustomEditor() {
+        customEditorOpen = false;
+        customEditorError = '';
+        renderCustomModus();
+      }
+
+      function saveCustomModus() {
+        const name = els.customModusNameInput.value.trim().slice(0, MAX_CUSTOM_NAME_LENGTH);
+        if (!name) {
+          customEditorError = 'Введите название модуса';
+          updateCustomEditorPreview();
+          els.customModusNameInput.focus();
+          return;
+        }
+        const inputs = els.customIntervalsList.querySelectorAll('input[data-interval-index]');
+        const intervals = [];
+        for (let i = 0; i < inputs.length; i += 1) {
+          const inp = inputs[i];
+          const trimmed = inp.value.trim().replace(',', '.');
+          const num = trimmed ? Math.round(Number(trimmed)) : NaN;
+          if (!Number.isFinite(num) || num < MIN_CUSTOM_SECONDS || num > MAX_CUSTOM_SECONDS) {
+            customEditorError = `Интервал ${i + 1}: укажите от ${MIN_CUSTOM_SECONDS} до ${MAX_CUSTOM_SECONDS} сек.`;
+            updateCustomEditorPreview();
+            inp.focus();
+            return;
+          }
+          intervals.push(num);
+        }
+        customEditorOpen = false;
+        customEditorError = '';
+        changeSetting('customModus', { name, intervals });
+      }
+
+      function renderCustomModus() {
+        const saved = settings.customModus;
+        const dur = getDurations();
+        const isDefaultLen = dur.full === DEFAULT_BASE_SECONDS;
+
+        // Компактный индикатор в заголовке «Настройки модуса отсчёта»
+        let badge = '';
+        if (!isDefaultLen && saved) badge = `${dur.full} с • свой`;
+        else if (!isDefaultLen) badge = `${dur.full} с`;
+        else if (saved) badge = 'свой';
+        setOptionalText(els.modusSummaryBadge, badge);
+
+        // Состояние блока в меню
+        els.openCustomModusBtn.hidden = customEditorOpen || !!saved;
+        els.customModusCard.hidden = customEditorOpen || !saved;
+        els.customModusEditor.hidden = !customEditorOpen;
+
+        if (saved) {
+          const meta = getCustomModusMeta(saved);
+          els.customModusCardName.textContent = saved.name;
+          els.customModusCardTag.textContent =
+            `${meta.count} ${pluralRu(meta.count, 'интервал', 'интервала', 'интервалов')}`;
+          els.customModusCardMeta.textContent =
+            `${formatIntervals(saved.intervals, ' + ')} • всего ${meta.total} с • отсчёт ${meta.sixth} с`;
+        }
+
+        if (customEditorOpen) updateCustomEditorPreview();
+
+        // Кнопка на главном экране
+        els.customModeBtn.hidden = !saved;
+        if (saved) {
+          els.customModeBtnMain.textContent = saved.name;
+          els.customModeBtnSub.textContent = formatIntervals(saved.intervals, '+');
+        }
+      }
+
       // ---------- Общая отрисовка настроек ----------
 
       // Приводит весь интерфейс (кроме таймера) в соответствие с настройками и звуком
@@ -1912,6 +2419,7 @@
         setDisabled(els.testSoundBtn, muted);
         setDisabled(els.testEndBeepBtn, muted);
 
+        renderCustomModus();
         renderSlots();
 
         setOptionalText(els.audioWarning, audio.warningText());
@@ -2424,6 +2932,8 @@
         els.menuBtn.setAttribute('aria-expanded', String(open));
         if (!open) {
           disarmResetAll();
+          disarmDeleteCustom();
+          if (customEditorOpen) closeCustomEditor();
           return;
         }
         if (settings.showDebug) {
@@ -2525,6 +3035,57 @@
 
       on(els.resetBaseSecondsBtn, 'click', () => applyBaseSeconds(DEFAULT_BASE_SECONDS, true));
 
+      on(els.openCustomModusBtn, 'click', openCustomEditor);
+      on(els.editCustomModusBtn, 'click', openCustomEditor);
+      on(els.cancelCustomModusBtn, 'click', closeCustomEditor);
+      on(els.saveCustomModusBtn, 'click', saveCustomModus);
+
+      on(els.deleteCustomModusBtn, 'click', () => {
+        if (deleteCustomTimer === null) {
+          els.deleteCustomModusBtn.textContent = 'Точно удалить?';
+          deleteCustomTimer = setTimeout(disarmDeleteCustom, 4000);
+          return;
+        }
+        disarmDeleteCustom();
+        changeSetting('customModus', null);
+      });
+
+      on(els.customModusNameInput, 'input', () => {
+        if (customEditorError) {
+          customEditorError = '';
+          setOptionalText(els.customModusError, '');
+        }
+      });
+
+      on(els.customModusNameInput, 'keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          els.customModusNameInput.blur();
+        }
+      });
+
+      on(els.customCountInput, 'input', () => {
+        const raw = els.customCountInput.value.trim();
+        if (!raw) return;
+        const parsed = Math.round(Number(raw));
+        if (Number.isFinite(parsed) && parsed >= MIN_CUSTOM_INTERVALS && parsed <= MAX_CUSTOM_INTERVALS) {
+          setCustomDraftCount(parsed, false);
+        }
+      });
+
+      on(els.customCountInput, 'change', () => setCustomDraftCount(els.customCountInput.value, true));
+      on(els.customCountInput, 'blur', () => setCustomDraftCount(els.customCountInput.value, true));
+      on(els.customCountInput, 'keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          setCustomDraftCount(els.customCountInput.value, true);
+          els.customCountInput.blur();
+        }
+      });
+
+      on(els.customCountDown, 'click', () => setCustomDraftCount(customDraftIntervals.length - 1, true));
+      on(els.customCountUp, 'click', () => setCustomDraftCount(customDraftIntervals.length + 1, true));
+
       questionButtons.forEach((btn) => on(btn, 'click', () => {
         const d = getDurations();
         const kind = btn.dataset.question;
@@ -2534,6 +3095,13 @@
         const label = btn.querySelector('.btn-main').textContent;
         startMode(label, segs, d.sixth);
       }));
+
+      on(els.customModeBtn, 'click', () => {
+        const saved = settings.customModus;
+        if (!saved) return;
+        const meta = getCustomModusMeta(saved);
+        startMode(saved.name, [...saved.intervals], meta.sixth);
+      });
       on(els.btnPause, 'click', togglePause);
       on(els.btnReset, 'click', resetTimer);
 
@@ -2542,7 +3110,8 @@
         const tag = (e.target && e.target.tagName) || '';
         const onControl = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON';
         if (e.code === 'Escape') {
-          if (!els.menuPanel.hidden) setMenuOpen(false);
+          if (!els.menuPanel.hidden && customEditorOpen) closeCustomEditor();
+          else if (!els.menuPanel.hidden) setMenuOpen(false);
           else resetTimer();
         } else if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !onControl) {
           setMuted(!settings.muted);
