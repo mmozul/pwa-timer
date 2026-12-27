@@ -448,11 +448,41 @@
 
     .modus-create-btn:active { background: var(--menu-hover); }
 
+    .modus-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .modus-editor {
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding: 10px;
+    }
+
+    .modus-editor-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--idle);
+    }
+
+    .modus-check {
+      padding: 4px 0 0;
+      font-size: 13.5px;
+      line-height: 1.3;
+      gap: 8px;
+    }
+
+    .modus-check input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modus-note {
+      padding: 0;
+      margin-top: -4px;
     }
 
     .modus-field {
@@ -852,16 +882,43 @@
     .btn-group.modes .btn-wide { grid-column: 1 / -1; }
     .btn-group.active { grid-template-columns: 1fr; }
 
-    /* Широкий экран: основные кнопки в один ряд, свой модус — компактной полосой под ними */
+    .custom-mode-buttons {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .custom-mode-buttons[data-count="1"] { grid-template-columns: 1fr; }
+    .custom-mode-buttons[data-count="3"] .btn-custom:last-child { grid-column: 1 / -1; }
+
+    .custom-mode-buttons[data-count="2"] .btn-custom,
+    .custom-mode-buttons[data-count="3"] .btn-custom {
+      padding: 12px 10px;
+      font-size: clamp(15px, 3.8vw, 18px);
+    }
+
+    /* Широкий экран: основные кнопки в один ряд, свои модусы — компактным рядом под ними */
     @media (min-width: 561px) {
       .btn-group.modes { grid-template-columns: repeat(3, 1fr); }
       .btn-group.modes .btn-wide { grid-column: auto; }
-      .btn-group.modes .btn-custom {
-        grid-column: 1 / -1;
+      .custom-mode-buttons[data-count="1"] { grid-template-columns: 1fr; }
+      .custom-mode-buttons[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+      .custom-mode-buttons[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+      .custom-mode-buttons[data-count="3"] .btn-custom:last-child { grid-column: auto; }
+      .custom-mode-buttons .btn-custom {
         flex-direction: row;
         flex-wrap: wrap;
         gap: 4px 10px;
         padding: 13px 18px;
+      }
+      .custom-mode-buttons[data-count="2"] .btn-custom,
+      .custom-mode-buttons[data-count="3"] .btn-custom {
+        flex-direction: column;
+        gap: 2px;
+        padding: 11px 12px;
+        font-size: clamp(15px, 2.5vw, 18px);
       }
       .btn-group.active {
         grid-template-columns: repeat(2, 1fr);
@@ -899,6 +956,11 @@
     .btn-mode:active { background: var(--mode-active); }
     .btn-custom { background: var(--custom-mode-bg); }
     .btn-custom:active { background: var(--custom-mode-active); }
+    .btn-custom .btn-main {
+      text-align: center;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
     .btn-custom .btn-sub {
       text-align: center;
       overflow-wrap: anywhere;
@@ -928,7 +990,8 @@
 
     @media (max-height: 500px) {
       .btn { padding: 11px 14px; }
-      .btn-group.modes .btn-custom { padding: 9px 14px; }
+      .custom-mode-buttons { gap: 8px; }
+      .btn-group.modes .btn-custom { padding: 9px 12px; }
       .btn-group { gap: 8px; }
       .status {
         font-size: 18px;
@@ -1005,23 +1068,15 @@
             <div id="durationRoundNote" class="duration-round-note" hidden>Округлено (для точного деления кратное 6)</div>
 
             <div class="menu-subsep"></div>
-            <div class="menu-subtitle">Собственный модус</div>
+            <div class="menu-subtitle">Собственные модусы (до 3)</div>
+
+            <div id="customModusList" class="modus-list" hidden></div>
 
             <button id="openCustomModusBtn" class="modus-create-btn" type="button">Создать собственный модус</button>
 
-            <div id="customModusCard" class="sound-slot is-custom" hidden>
-              <div class="sound-slot-head">
-                <span id="customModusCardName" class="sound-slot-title"></span>
-                <span id="customModusCardTag" class="sound-slot-tag"></span>
-              </div>
-              <div id="customModusCardMeta" class="sound-slot-meta"></div>
-              <div class="sound-slot-actions">
-                <button id="editCustomModusBtn" class="slot-btn" type="button">Изменить</button>
-                <button id="deleteCustomModusBtn" class="slot-btn slot-btn-danger" type="button">Удалить</button>
-              </div>
-            </div>
-
             <div id="customModusEditor" class="sound-slot modus-editor" hidden>
+              <div id="customModusEditorTitle" class="modus-editor-title">Новый модус</div>
+
               <label class="modus-field">
                 <span class="modus-label">Название модуса</span>
                 <input id="customModusNameInput" class="modus-text-input" type="text" maxlength="24" autocomplete="off" placeholder="Например: Суперблиц" />
@@ -1041,6 +1096,12 @@
                 <span class="modus-label">Длина каждого интервала (сек.)</span>
                 <div id="customIntervalsList" class="modus-intervals-list"></div>
               </div>
+
+              <label class="menu-check modus-check">
+                <input id="customTenSecInput" type="checkbox" checked />
+                <span id="customTenSecLabel">Звук на 10 секунд (последний отрезок)</span>
+              </label>
+              <div id="customTenSecNote" class="duration-round-note modus-note" hidden></div>
 
               <div id="customModusPreview" class="duration-hint modus-preview"></div>
               <div id="customModusError" class="sound-slot-err" hidden></div>
@@ -1188,10 +1249,7 @@
           <span class="btn-main">Блиц</span>
           <span class="btn-sub" hidden></span>
         </button>
-        <button id="customModeBtn" class="btn btn-mode btn-custom btn-wide" type="button" hidden>
-          <span id="customModeBtnMain" class="btn-main"></span>
-          <span id="customModeBtnSub" class="btn-sub"></span>
-        </button>
+        <div id="customModeButtons" class="custom-mode-buttons" data-count="0" hidden></div>
       </div>
 
       <div id="activeButtons" class="btn-group active" hidden>
@@ -1222,7 +1280,9 @@
       const MIN_BASE_SECONDS = 6;
       const MAX_BASE_SECONDS = 600;
 
+      const MAX_CUSTOM_MODUSES = 3;
       const DEFAULT_CUSTOM_INTERVALS = [40, 10, 10];
+      const DEFAULT_CUSTOM_PLAY_TEN_SEC = true;
       const MIN_CUSTOM_INTERVALS = 1;
       const MAX_CUSTOM_INTERVALS = 10;
       const MIN_CUSTOM_SECONDS = 1;
@@ -1234,7 +1294,7 @@
         appMode: MODE_TOURNAMENT,
         theme: THEME_DARK,
         baseSeconds: DEFAULT_BASE_SECONDS,
-        customModus: null,
+        customModuses: [],
         playTimeAtStart: true,
         playTimeOnNextSegment: false,
         play10Seconds: true,
@@ -1340,15 +1400,21 @@
           .map(normalizeCustomSeconds)
           .filter((v) => v !== null);
         if (intervals.length < MIN_CUSTOM_INTERVALS) return null;
-        return { name, intervals };
+        const playTenSec = typeof raw.playTenSec === 'boolean'
+          ? raw.playTenSec
+          : DEFAULT_CUSTOM_PLAY_TEN_SEC;
+        return { name, intervals, playTenSec };
       }
 
       function getCustomModusMeta(modus) {
         const total = modus.intervals.reduce((sum, sec) => sum + sec, 0);
+        const sixth = Math.max(1, Math.round(total / 6));
+        const lastInterval = modus.intervals[modus.intervals.length - 1];
         return {
           total,
-          sixth: Math.max(1, Math.round(total / 6)),
+          sixth,
           count: modus.intervals.length,
+          canTriggerTenSec: lastInterval > sixth,
         };
       }
 
@@ -1372,7 +1438,17 @@
           if (merged.appMode !== MODE_SYNC) merged.appMode = MODE_TOURNAMENT;
           if (merged.theme !== THEME_LIGHT) merged.theme = THEME_DARK;
           merged.baseSeconds = normalizeBaseSeconds(merged.baseSeconds);
-          merged.customModus = normalizeCustomModus(merged.customModus);
+          // Миграция с единственного customModus на массив customModuses (до 3)
+          if (saved && Array.isArray(saved.customModuses)) {
+            merged.customModuses = saved.customModuses
+              .map(normalizeCustomModus)
+              .filter(Boolean)
+              .slice(0, MAX_CUSTOM_MODUSES);
+          } else {
+            const legacy = normalizeCustomModus(saved && saved.customModus);
+            merged.customModuses = legacy ? [legacy] : [];
+          }
+          delete merged.customModus;
           // Миграция со старой общей настройки enable10SecVisual
           if (saved && typeof saved === 'object' &&
               !Object.prototype.hasOwnProperty.call(saved, 'syncEnable10SecVisual') &&
@@ -1381,7 +1457,7 @@
           }
           return merged;
         } catch {
-          return { ...DEFAULT_SETTINGS };
+          return { ...DEFAULT_SETTINGS, customModuses: [] };
         }
       }
 
@@ -1924,9 +2000,11 @@
           const parts = [];
 
           if (!isSync) {
+            const customNeedsTenSec = Array.isArray(s.customModuses) &&
+              s.customModuses.some((m) => m.playTenSec && getCustomModusMeta(m).canTriggerTenSec);
             const required = [
               'time',
-              (s.play10Seconds || s.play10SecondsDupletBlitz) && 'tenSeconds',
+              (s.play10Seconds || s.play10SecondsDupletBlitz || customNeedsTenSec) && 'tenSeconds',
               s.playTimeEnd && 'timeEnd',
               s.enableCountdown && s.playCountdownSound && 'countdown',
             ].filter(Boolean);
@@ -2096,14 +2174,22 @@
       // ---------- Собственный модус ----------
 
       let customEditorOpen = false;
+      let editingCustomIndex = null;
       let customDraftIntervals = [];
+      let customDraftPlayTenSec = DEFAULT_CUSTOM_PLAY_TEN_SEC;
       let customEditorError = '';
+      let deleteCustomIndex = null;
       let deleteCustomTimer = null;
+      let lastCustomListSig = '';
+      let lastCustomButtonsSig = '';
 
       function disarmDeleteCustom() {
         clearTimeout(deleteCustomTimer);
         deleteCustomTimer = null;
-        els.deleteCustomModusBtn.textContent = 'Удалить';
+        if (deleteCustomIndex !== null) {
+          deleteCustomIndex = null;
+          renderCustomModusList();
+        }
       }
 
       function updateCustomEditorPreview() {
@@ -2115,6 +2201,19 @@
         }
         const total = customDraftIntervals.reduce((sum, s) => sum + s, 0);
         const sixth = Math.max(1, Math.round(total / 6));
+        const lastInterval = customDraftIntervals[count - 1] || 0;
+        const markText = sixth === 10 ? '10 секунд' : `${sixth} сек.`;
+        els.customTenSecLabel.textContent = count === 1
+          ? `Звук на ${markText}`
+          : `Звук на ${markText} (последний отрезок)`;
+        if (customDraftPlayTenSec && lastInterval <= sixth) {
+          setOptionalText(
+            els.customTenSecNote,
+            `Последний интервал (${lastInterval} с) не длиннее ${sixth} с — сигнал не сработает`
+          );
+        } else {
+          setOptionalText(els.customTenSecNote, '');
+        }
         els.customModusPreview.textContent =
           `Всего: ${total} с (${formatIntervals(customDraftIntervals, ' + ')}) • Отсчёт: ${sixth} с`;
         setOptionalText(els.customModusError, customEditorError);
@@ -2249,11 +2348,18 @@
         updateCustomEditorPreview();
       }
 
-      function openCustomEditor() {
+      function openCustomEditor(index = null) {
         disarmDeleteCustom();
-        const saved = settings.customModus;
+        const list = settings.customModuses;
+        const isEdit = Number.isInteger(index) && index >= 0 && index < list.length;
+        if (!isEdit && list.length >= MAX_CUSTOM_MODUSES) return;
+        editingCustomIndex = isEdit ? index : null;
+        const saved = isEdit ? list[index] : null;
+        els.customModusEditorTitle.textContent = isEdit ? 'Редактирование модуса' : 'Новый модус';
         els.customModusNameInput.value = saved ? saved.name : '';
         customDraftIntervals = saved ? [...saved.intervals] : [...DEFAULT_CUSTOM_INTERVALS];
+        customDraftPlayTenSec = saved ? !!saved.playTenSec : DEFAULT_CUSTOM_PLAY_TEN_SEC;
+        els.customTenSecInput.checked = customDraftPlayTenSec;
         customEditorError = '';
         customEditorOpen = true;
         buildCustomIntervalRows();
@@ -2265,6 +2371,7 @@
 
       function closeCustomEditor() {
         customEditorOpen = false;
+        editingCustomIndex = null;
         customEditorError = '';
         renderCustomModus();
       }
@@ -2291,45 +2398,157 @@
           }
           intervals.push(num);
         }
+        const next = [...settings.customModuses];
+        const entry = { name, intervals, playTenSec: !!customDraftPlayTenSec };
+        if (editingCustomIndex !== null && editingCustomIndex < next.length) {
+          next[editingCustomIndex] = entry;
+        } else if (next.length < MAX_CUSTOM_MODUSES) {
+          next.push(entry);
+        } else {
+          customEditorError = `Можно создать не более ${MAX_CUSTOM_MODUSES} модусов`;
+          updateCustomEditorPreview();
+          return;
+        }
         customEditorOpen = false;
+        editingCustomIndex = null;
         customEditorError = '';
-        changeSetting('customModus', { name, intervals });
+        changeSetting('customModuses', next);
+      }
+
+      function renderCustomModusList() {
+        const list = settings.customModuses;
+        if (deleteCustomIndex !== null && deleteCustomIndex >= list.length) {
+          clearTimeout(deleteCustomTimer);
+          deleteCustomTimer = null;
+          deleteCustomIndex = null;
+        }
+        const sig = JSON.stringify({ list, del: deleteCustomIndex });
+        if (sig === lastCustomListSig) return;
+        lastCustomListSig = sig;
+        els.customModusList.innerHTML = '';
+        list.forEach((modus, idx) => {
+          const meta = getCustomModusMeta(modus);
+          const card = document.createElement('div');
+          card.className = 'sound-slot is-custom';
+
+          const head = document.createElement('div');
+          head.className = 'sound-slot-head';
+
+          const title = document.createElement('span');
+          title.className = 'sound-slot-title';
+          title.textContent = modus.name;
+
+          const tag = document.createElement('span');
+          tag.className = 'sound-slot-tag';
+          tag.textContent = `${meta.count} ${pluralRu(meta.count, 'интервал', 'интервала', 'интервалов')}`;
+          head.append(title, tag);
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'sound-slot-meta';
+          let signalText;
+          if (!modus.playTenSec) {
+            signalText = `без сигнала ${meta.sixth} с`;
+          } else if (meta.canTriggerTenSec) {
+            signalText = `сигнал ${meta.sixth} с`;
+          } else {
+            signalText = `сигнал ${meta.sixth} с (отр. ≤ ${meta.sixth} с)`;
+          }
+          metaEl.textContent =
+            `${formatIntervals(modus.intervals, ' + ')} • всего ${meta.total} с • отсчёт ${meta.sixth} с • ${signalText}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'sound-slot-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'slot-btn';
+          editBtn.type = 'button';
+          editBtn.textContent = 'Изменить';
+          on(editBtn, 'click', (e) => {
+            e.stopPropagation();
+            openCustomEditor(idx);
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'slot-btn slot-btn-danger';
+          deleteBtn.type = 'button';
+          deleteBtn.textContent = deleteCustomIndex === idx ? 'Точно удалить?' : 'Удалить';
+          on(deleteBtn, 'click', (e) => {
+            e.stopPropagation();
+            if (deleteCustomIndex !== idx) {
+              clearTimeout(deleteCustomTimer);
+              deleteCustomIndex = idx;
+              deleteCustomTimer = setTimeout(disarmDeleteCustom, 4000);
+              renderCustomModusList();
+              return;
+            }
+            clearTimeout(deleteCustomTimer);
+            deleteCustomTimer = null;
+            deleteCustomIndex = null;
+            const next = settings.customModuses.filter((_, i) => i !== idx);
+            changeSetting('customModuses', next);
+          });
+
+          actions.append(editBtn, deleteBtn);
+          card.append(head, metaEl, actions);
+          els.customModusList.appendChild(card);
+        });
+      }
+
+      function renderCustomModeButtons() {
+        const list = settings.customModuses;
+        els.customModeButtons.dataset.count = String(list.length);
+        els.customModeButtons.hidden = list.length === 0;
+        const sig = JSON.stringify(list);
+        if (sig === lastCustomButtonsSig) return;
+        lastCustomButtonsSig = sig;
+        els.customModeButtons.innerHTML = '';
+        list.forEach((modus) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-mode btn-custom';
+          btn.type = 'button';
+
+          const main = document.createElement('span');
+          main.className = 'btn-main';
+          main.textContent = modus.name;
+
+          const sub = document.createElement('span');
+          sub.className = 'btn-sub';
+          sub.textContent = formatIntervals(modus.intervals, '+');
+
+          btn.append(main, sub);
+          on(btn, 'click', () => {
+            const meta = getCustomModusMeta(modus);
+            startMode(modus.name, [...modus.intervals], meta.sixth, !!modus.playTenSec);
+          });
+          els.customModeButtons.appendChild(btn);
+        });
       }
 
       function renderCustomModus() {
-        const saved = settings.customModus;
+        const list = settings.customModuses;
+        const count = list.length;
         const dur = getDurations();
         const isDefaultLen = dur.full === DEFAULT_BASE_SECONDS;
 
         // Компактный индикатор в заголовке «Настройки модуса отсчёта»
+        const customLabel = count === 1 ? 'свой' : count > 1 ? `своих: ${count}` : '';
         let badge = '';
-        if (!isDefaultLen && saved) badge = `${dur.full} с • свой`;
+        if (!isDefaultLen && customLabel) badge = `${dur.full} с • ${customLabel}`;
         else if (!isDefaultLen) badge = `${dur.full} с`;
-        else if (saved) badge = 'свой';
+        else if (customLabel) badge = customLabel;
         setOptionalText(els.modusSummaryBadge, badge);
 
         // Состояние блока в меню
-        els.openCustomModusBtn.hidden = customEditorOpen || !!saved;
-        els.customModusCard.hidden = customEditorOpen || !saved;
+        els.customModusList.hidden = customEditorOpen || count === 0;
+        els.openCustomModusBtn.hidden = customEditorOpen || count >= MAX_CUSTOM_MODUSES;
+        els.openCustomModusBtn.textContent = count === 0
+          ? 'Создать собственный модус'
+          : `Добавить модус (${count}/${MAX_CUSTOM_MODUSES})`;
         els.customModusEditor.hidden = !customEditorOpen;
 
-        if (saved) {
-          const meta = getCustomModusMeta(saved);
-          els.customModusCardName.textContent = saved.name;
-          els.customModusCardTag.textContent =
-            `${meta.count} ${pluralRu(meta.count, 'интервал', 'интервала', 'интервалов')}`;
-          els.customModusCardMeta.textContent =
-            `${formatIntervals(saved.intervals, ' + ')} • всего ${meta.total} с • отсчёт ${meta.sixth} с`;
-        }
-
+        renderCustomModusList();
         if (customEditorOpen) updateCustomEditorPreview();
-
-        // Кнопка на главном экране
-        els.customModeBtn.hidden = !saved;
-        if (saved) {
-          els.customModeBtnMain.textContent = saved.name;
-          els.customModeBtnSub.textContent = formatIntervals(saved.intervals, '+');
-        }
+        renderCustomModeButtons();
       }
 
       // ---------- Общая отрисовка настроек ----------
@@ -2533,6 +2752,7 @@
       let segmentIndex = 0;
       let tenSecondsTriggered = false;
       let activeSixth = PRE_COUNTDOWN_MARK_FALLBACK; // N/6, фиксируется на время запуска
+      let activeCustomPlayTenSec = null; // boolean для собственного модуса, null для стандартных
       let duration = DEFAULT_BASE_SECONDS; // длительность текущей фазы, с
       let phaseStartedAt = 0; // сдвигается вперёд на время пауз
       let pausedAt = 0;
@@ -2643,7 +2863,7 @@
         startTick();
       }
 
-      function startMode(name, segs, sixth = getDurations().sixth) {
+      function startMode(name, segs, sixth = getDurations().sixth, customPlayTenSec = null) {
         audio.unlock();
         audio.decodeAllInBackground();
         runToken += 1;
@@ -2653,6 +2873,7 @@
         segments = segs;
         segmentIndex = 0;
         activeSixth = sixth;
+        activeCustomPlayTenSec = customPlayTenSec;
         startSegment(true);
       }
 
@@ -2671,8 +2892,13 @@
       function playTenSecondsSignal() {
         const isSync = settings.appMode === MODE_SYNC;
         let enabled;
-        if (segments.length === 1) enabled = isSync || settings.play10Seconds;
-        else enabled = isSync ? settings.syncBeep10SecDupletBlitz : settings.play10SecondsDupletBlitz;
+        if (activeCustomPlayTenSec !== null) {
+          enabled = activeCustomPlayTenSec;
+        } else if (segments.length === 1) {
+          enabled = isSync || settings.play10Seconds;
+        } else {
+          enabled = isSync ? settings.syncBeep10SecDupletBlitz : settings.play10SecondsDupletBlitz;
+        }
         if (enabled) audio.play(isSync ? 'beep' : 'tenSeconds', stillIn(STATE_SEGMENT));
       }
 
@@ -2815,6 +3041,7 @@
         audio.stopAll(false);
         releaseWakeLock();
         state = STATE_IDLE;
+        activeCustomPlayTenSec = null;
         els.statusLabel.textContent = 'Выберите тип вопроса';
         setTimerDisplay(idleDisplayValue(), '');
         showControls();
@@ -3035,19 +3262,12 @@
 
       on(els.resetBaseSecondsBtn, 'click', () => applyBaseSeconds(DEFAULT_BASE_SECONDS, true));
 
-      on(els.openCustomModusBtn, 'click', openCustomEditor);
-      on(els.editCustomModusBtn, 'click', openCustomEditor);
+      on(els.openCustomModusBtn, 'click', () => openCustomEditor(null));
       on(els.cancelCustomModusBtn, 'click', closeCustomEditor);
       on(els.saveCustomModusBtn, 'click', saveCustomModus);
-
-      on(els.deleteCustomModusBtn, 'click', () => {
-        if (deleteCustomTimer === null) {
-          els.deleteCustomModusBtn.textContent = 'Точно удалить?';
-          deleteCustomTimer = setTimeout(disarmDeleteCustom, 4000);
-          return;
-        }
-        disarmDeleteCustom();
-        changeSetting('customModus', null);
+      on(els.customTenSecInput, 'change', () => {
+        customDraftPlayTenSec = !!els.customTenSecInput.checked;
+        updateCustomEditorPreview();
       });
 
       on(els.customModusNameInput, 'input', () => {
@@ -3096,12 +3316,7 @@
         startMode(label, segs, d.sixth);
       }));
 
-      on(els.customModeBtn, 'click', () => {
-        const saved = settings.customModus;
-        if (!saved) return;
-        const meta = getCustomModusMeta(saved);
-        startMode(saved.name, [...saved.intervals], meta.sixth);
-      });
+      // Кнопки собственных модусов создаются и привязываются в renderCustomModeButtons()
       on(els.btnPause, 'click', togglePause);
       on(els.btnReset, 'click', resetTimer);
 
